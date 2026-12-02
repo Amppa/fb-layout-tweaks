@@ -70,3 +70,60 @@ test('Articles and feed units expand to 100% column width without compound perce
     'Feed articles must occupy 100% of the widened column without compound percentage reduction'
   );
 });
+
+test('Wide non-feed pages (e.g. user profiles) enforce a 1300px floor clamped to 100% in percentage modes', () => {
+  assert.ok(
+    cssContent.includes('html.fb-layout-tweaks-wide-page {\n  --fb-lt-feed-min-width: 1300px;\n}') ||
+    cssContent.includes('html.fb-layout-tweaks-wide-page {\r\n  --fb-lt-feed-min-width: 1300px;\r\n}'),
+    'Wide pages must define a 1300px minimum width floor token'
+  );
+
+  for (const pct of [50, 60, 70, 75, 80, 90]) {
+    assert.ok(
+      cssContent.includes(`width: min(100%, max(${pct}%, var(--fb-lt-feed-min-width, 0px))) !important;`) &&
+      cssContent.includes(`max-width: min(100%, max(${pct}%, var(--fb-lt-feed-min-width, 0px))) !important;`),
+      `Percentage mode ${pct}% must clamp with min(100%, max(${pct}%, var(--fb-lt-feed-min-width, 0px)))`
+    );
+  }
+});
+
+test('deriveLayoutClasses and isWideLayoutPage distinguish Home Feed from wide profile pages', () => {
+  globalThis.self ??= globalThis;
+  const { DEFAULT_SETTINGS } = require('../src/shared/defaults.js');
+  const { deriveLayoutClasses, isWideLayoutPage, setIsFeedScopeActive } = require('../src/content/content.js');
+
+  const w60Settings = { ...DEFAULT_SETTINGS, feedWidth: 'w60' };
+  assert.strictEqual(
+    deriveLayoutClasses(w60Settings, true, false).has('fb-layout-tweaks-wide-page'),
+    false,
+    'Home feed should not apply wide-page floor class'
+  );
+  assert.strictEqual(
+    deriveLayoutClasses(w60Settings, true, true).has('fb-layout-tweaks-wide-page'),
+    true,
+    'Wide profile page with w60 should apply wide-page floor class'
+  );
+  assert.strictEqual(
+    deriveLayoutClasses({ ...DEFAULT_SETTINGS, feedWidth: 'default' }, true, true).has('fb-layout-tweaks-wide-page'),
+    false,
+    'Default feedWidth should not add wide-page floor class'
+  );
+
+  const prevWin = globalThis.window;
+  try {
+    setIsFeedScopeActive(false);
+    globalThis.window = { location: { pathname: '/' } };
+    assert.strictEqual(isWideLayoutPage(), false);
+
+    globalThis.window = { location: { pathname: '/feed/' } };
+    assert.strictEqual(isWideLayoutPage(), false);
+
+    globalThis.window = { location: { pathname: '/zuck' } };
+    assert.strictEqual(isWideLayoutPage(), true);
+
+    globalThis.window = { location: { pathname: '/profile.php' } };
+    assert.strictEqual(isWideLayoutPage(), true);
+  } finally {
+    globalThis.window = prevWin;
+  }
+});

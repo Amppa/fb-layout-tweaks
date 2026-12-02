@@ -97,7 +97,7 @@
     return 'fb-layout-tweaks-' + key.replace(/^show/, 'hide').replace(/([A-Z])/g, '-$1').toLowerCase();
   }
 
-  function deriveLayoutClasses(settings, isSidebarActive) {
+  function deriveLayoutClasses(settings, isSidebarActive, isWidePage = false) {
     const classes = new Set();
     if (!settings || settings.enabled === false) return classes;
 
@@ -149,6 +149,10 @@
       else if (feedWidth === 'w1000') classes.add('fb-layout-tweaks-feed-width-1000');
       else if (feedWidth === 'w1600') classes.add('fb-layout-tweaks-feed-width-1600');
 
+      if (isWidePage && feedWidth && feedWidth !== 'default') {
+        classes.add('fb-layout-tweaks-wide-page');
+      }
+
       const feedFontSize = settings.feedFontSize;
       if (feedFontSize === 'f150') classes.add('fb-layout-tweaks-feed-font-150');
       else if (feedFontSize === 'f200') classes.add('fb-layout-tweaks-feed-font-200');
@@ -178,7 +182,7 @@
     const isMasterEnabled = settings.enabled !== false;
     const isSidebarActive = isSidebarScopeActive(settings);
 
-    const targetClasses = deriveLayoutClasses(settings, isSidebarActive);
+    const targetClasses = deriveLayoutClasses(settings, isSidebarActive, isWideLayoutPage());
 
     // Synchronize root layout classes efficiently
     const currentClasses = Array.from(root.classList);
@@ -284,6 +288,20 @@
       p.includes('/stories/') ||
       p.includes('/reel/') ||
       p.includes('/watch');
+  }
+
+  // Wide non-feed pages (e.g. user profiles with ~1300px native two-column layout)
+  // use a minimum width floor so percentage feedWidth options enlarge without shrinking.
+  function isWideLayoutPage() {
+    if (typeof window === 'undefined' || !window.location) return false;
+    const pathname = window.location.pathname;
+    if (typeof self !== 'undefined' && self.isFeedPage && self.isFeedPage(pathname)) {
+      return false;
+    }
+    if (isFeedScopeActive && isOverlayState(pathname)) {
+      return false;
+    }
+    return true;
   }
 
   // Sidebar scope gate shared by layout classes, rail tagging, and feed scans.
@@ -1746,6 +1764,7 @@
       deriveLayoutClasses,
       isAdsManagerHidden,
       isSidebarScopeActive,
+      isWideLayoutPage,
       isLeftSidebarActive,
       isLeftRailTaggingNeeded,
       isRightRailTaggingNeeded,

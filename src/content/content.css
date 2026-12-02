@@ -632,8 +632,12 @@ html.fb-layout-tweaks-feed-width-100 { --fb-lt-feed-width: none; }
    Never apply overflow-x: hidden to body, as CSS specs compel body's overflow-y
    to compute from visible to auto, generating a duplicate vertical scrollbar. */
 html[class*="fb-layout-tweaks-feed-width-"] {
+  --fb-lt-feed-min-width: 0px;
   overflow-x: hidden !important;
   max-width: 100vw !important;
+}
+html.fb-layout-tweaks-wide-page {
+  --fb-lt-feed-min-width: 1300px;
 }
 
 html[class*="fb-layout-tweaks-feed-width-"] :has(> :is([role="main"], [data-pagelet="Feed"])):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) {
@@ -700,43 +704,43 @@ html[class*="fb-layout-tweaks-feed-width-"] [role="main"]:not(:is([role="dialog"
 /* 50%: size only the column child so % does not compound down the chain. */
 html.fb-layout-tweaks-feed-width-50 :is(div[role="feed"], [data-pagelet="Feed"], [role="main"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div,
 html.fb-layout-tweaks-feed-width-50 div[role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div {
-  width: 50% !important;
-  max-width: 50% !important;
+  width: min(100%, max(50%, var(--fb-lt-feed-min-width, 0px))) !important;
+  max-width: min(100%, max(50%, var(--fb-lt-feed-min-width, 0px))) !important;
   margin-inline: auto !important;
 }
 /* 60%: size only the column child so % does not compound down the chain. */
 html.fb-layout-tweaks-feed-width-60 :is(div[role="feed"], [data-pagelet="Feed"], [role="main"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div,
 html.fb-layout-tweaks-feed-width-60 div[role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div {
-  width: 60% !important;
-  max-width: 60% !important;
+  width: min(100%, max(60%, var(--fb-lt-feed-min-width, 0px))) !important;
+  max-width: min(100%, max(60%, var(--fb-lt-feed-min-width, 0px))) !important;
   margin-inline: auto !important;
 }
 /* 70%: size only the column child so % does not compound down the chain. */
 html.fb-layout-tweaks-feed-width-70 :is(div[role="feed"], [data-pagelet="Feed"], [role="main"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div,
 html.fb-layout-tweaks-feed-width-70 div[role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div {
-  width: 70% !important;
-  max-width: 70% !important;
+  width: min(100%, max(70%, var(--fb-lt-feed-min-width, 0px))) !important;
+  max-width: min(100%, max(70%, var(--fb-lt-feed-min-width, 0px))) !important;
   margin-inline: auto !important;
 }
 /* 75%: size only the column child so % does not compound down the chain. */
 html.fb-layout-tweaks-feed-width-75 :is(div[role="feed"], [data-pagelet="Feed"], [role="main"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div,
 html.fb-layout-tweaks-feed-width-75 div[role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div {
-  width: 75% !important;
-  max-width: 75% !important;
+  width: min(100%, max(75%, var(--fb-lt-feed-min-width, 0px))) !important;
+  max-width: min(100%, max(75%, var(--fb-lt-feed-min-width, 0px))) !important;
   margin-inline: auto !important;
 }
 /* 80%: size only the column child so % does not compound down the chain. */
 html.fb-layout-tweaks-feed-width-80 :is(div[role="feed"], [data-pagelet="Feed"], [role="main"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div,
 html.fb-layout-tweaks-feed-width-80 div[role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div {
-  width: 80% !important;
-  max-width: 80% !important;
+  width: min(100%, max(80%, var(--fb-lt-feed-min-width, 0px))) !important;
+  max-width: min(100%, max(80%, var(--fb-lt-feed-min-width, 0px))) !important;
   margin-inline: auto !important;
 }
 /* 90%: size only the column child so % does not compound down the chain. */
 html.fb-layout-tweaks-feed-width-90 :is(div[role="feed"], [data-pagelet="Feed"], [role="main"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div,
 html.fb-layout-tweaks-feed-width-90 div[role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div {
-  width: 90% !important;
-  max-width: 90% !important;
+  width: min(100%, max(90%, var(--fb-lt-feed-min-width, 0px))) !important;
+  max-width: min(100%, max(90%, var(--fb-lt-feed-min-width, 0px))) !important;
   margin-inline: auto !important;
 }
 
