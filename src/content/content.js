@@ -1061,19 +1061,44 @@
     } catch (_) {}
   }
 
+  function isElementCollapsedOrHidden(el) {
+    const s = (typeof window !== 'undefined' && window.getComputedStyle) ? window.getComputedStyle(el) : null;
+    if (s && (s.display === 'none' || s.visibility === 'hidden')) return true;
+    return typeof el.offsetHeight === 'number' && el.offsetHeight === 0 && el.offsetWidth === 0;
+  }
+
+  function hasActiveRightRailRules() {
+    if (typeof document === 'undefined') return false;
+    const docEl = document.documentElement;
+    if (docEl && docEl.classList && (
+      docEl.classList.contains('fb-layout-tweaks-hide-right-rail') ||
+      docEl.classList.contains('fb-layout-tweaks-hover-expand-right-rail')
+    )) {
+      return true;
+    }
+    return Boolean(document.querySelector && document.querySelector('.fb-layout-tweaks-right-rail-parent'));
+  }
+
   function verifyLayoutHealth() {
     if (typeof document === 'undefined') return true;
+    if (document.hidden || document.visibilityState === 'hidden') return true;
     if (!isHealthCheckApplicable()) return true;
+    if (!hasActiveRightRailRules()) return true;
 
-    const main = document.querySelector('[role="main"], [data-pagelet="Feed"], div[role="feed"]');
-    if (main) {
-      const s = typeof window !== 'undefined' && window.getComputedStyle ? window.getComputedStyle(main) : null;
-      const isDead = (s && (s.display === 'none' || s.visibility === 'hidden')) ||
-                     (typeof main.offsetHeight === 'number' && main.offsetHeight === 0 && main.offsetWidth === 0);
-      if (isDead) {
-        tripLayoutCircuitBreaker('Main feed collapsed to zero dimensions or display:none');
-        return false;
-      }
+    const queryAll = typeof document.querySelectorAll === 'function'
+      ? document.querySelectorAll.bind(document)
+      : null;
+    const candidates = queryAll
+      ? Array.from(queryAll('[role="main"], [data-pagelet="Feed"], div[role="feed"]'))
+      : (document.querySelector ? [document.querySelector('[role="main"], [data-pagelet="Feed"], div[role="feed"]')].filter(Boolean) : []);
+
+    if (candidates.length === 0) return true;
+
+    // Healthy if at least one main/feed landmark is visible (FB SPA often retains hidden cached [role="main"] nodes)
+    const hasVisibleMain = candidates.some((el) => !isElementCollapsedOrHidden(el));
+    if (!hasVisibleMain) {
+      tripLayoutCircuitBreaker('Main feed collapsed to zero dimensions or display:none');
+      return false;
     }
     return true;
   }
@@ -1748,6 +1773,7 @@
       hasConnectedHomeFeed,
       isOverlayState,
       setIsFeedScopeActive: (val) => { isFeedScopeActive = Boolean(val); },
+      setCurrentSettings: (val) => { currentSettings = val; },
       isSafeExclusiveContainer,
       verifyLayoutHealth,
       tripLayoutCircuitBreaker,

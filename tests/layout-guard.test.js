@@ -12,6 +12,7 @@ const {
   isSafeExclusiveContainer,
   verifyLayoutHealth,
   tripLayoutCircuitBreaker,
+  setCurrentSettings,
   CRITICAL_LAYOUT_SELECTORS
 } = require('../src/content/content.js');
 
@@ -105,4 +106,110 @@ test('isSafeExclusiveContainer approves dedicated single-child wrapper for targe
     true,
     'Dedicated single-child wrapper without critical section intrusion must be approved'
   );
+});
+
+// Helper to run verifyLayoutHealth with isolated mock DOM globals
+function withMockDom({ hidden = false, docClasses = [], mains = [], railParents = [] }, fn) {
+  const prevDoc = globalThis.document;
+  const prevWin = globalThis.window;
+  const prevWarn = console.warn;
+
+  const classSet = new Set(docClasses);
+  const warnings = [];
+  console.warn = (msg) => warnings.push(msg);
+
+  globalThis.window = {
+    location: { pathname: '/' },
+    getComputedStyle: (el) => el._style || { display: 'block', visibility: 'visible' }
+  };
+
+  globalThis.document = {
+    hidden,
+    visibilityState: hidden ? 'hidden' : 'visible',
+    documentElement: {
+      classList: {
+        contains: (c) => classSet.has(c),
+        remove: (c) => classSet.delete(c)
+      }
+    },
+    querySelector: (sel) => {
+      if (sel === '.fb-layout-tweaks-right-rail-parent') return railParents[0] || null;
+      return mains[0] || null;
+    },
+    querySelectorAll: (sel) => {
+      if (sel === '.fb-layout-tweaks-right-rail-parent') return railParents;
+      return mains;
+    }
+  };
+
+  setCurrentSettings({ enabled: true, sidebarScope: 'global' });
+
+  try {
+    return fn({ classSet, warnings });
+  } finally {
+    setCurrentSettings(null);
+    globalThis.document = prevDoc;
+    globalThis.window = prevWin;
+    console.warn = prevWarn;
+  }
+}
+
+test('verifyLayoutHealth skips check when tab is hidden in background', () => {
+  const collapsedMain = { offsetWidth: 0, offsetHeight: 0 };
+  withMockDom({
+    hidden: true,
+    docClasses: ['fb-layout-tweaks-hide-right-rail'],
+    mains: [collapsedMain]
+  }, ({ classSet, warnings }) => {
+    assert.strictEqual(verifyLayoutHealth(), true);
+    assert.strictEqual(warnings.length, 0);
+    assert.ok(classSet.has('fb-layout-tweaks-hide-right-rail'));
+  });
+});
+
+test('verifyLayoutHealth skips check when no right-rail rules are active', () => {
+  const collapsedMain = { offsetWidth: 0, offsetHeight: 0 };
+  withMockDom({
+    hidden: false,
+    docClasses: [],
+    mains: [collapsedMain]
+  }, ({ warnings }) => {
+    assert.strictEqual(verifyLayoutHealth(), true);
+    assert.strictEqual(warnings.length, 0);
+  });
+});
+
+test('verifyLayoutHealth passes when a hidden SPA [role="main"] precedes a visible one', () => {
+  const hiddenMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'none', visibility: 'visible' } };
+  const visibleMain = { offsetWidth: 680, offsetHeight: 900, _style: { display: 'block', visibility: 'visible' } };
+  withMockDom({
+    hidden: false,
+    docClasses: ['fb-layout-tweaks-hide-right-rail'],
+    mains: [hiddenMain, visibleMain]
+  }, ({ classSet, warnings }) => {
+    assert.strictEqual(verifyLayoutHealth(), true);
+    assert.strictEqual(warnings.length, 0);
+    assert.ok(classSet.has('fb-layout-tweaks-hide-right-rail'));
+  });
+});
+
+test('verifyLayoutHealth trips circuit breaker when all main landmarks are collapsed under active right-rail rules', () => {
+  const collapsedMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'block', visibility: 'visible' } };
+  const railParentClasses = new Set(['fb-layout-tweaks-right-rail-parent']);
+  const railParent = {
+    classList: {
+      remove: (c) => railParentClasses.delete(c)
+    }
+  };
+  withMockDom({
+    hidden: false,
+    docClasses: ['fb-layout-tweaks-hide-right-rail'],
+    mains: [collapsedMain],
+    railParents: [railParent]
+  }, ({ classSet, warnings }) => {
+    assert.strictEqual(verifyLayoutHealth(), false);
+    assert.strictEqual(warnings.length, 1);
+    assert.strictEqual(classSet.has('fb-layout-tweaks-hide-right-rail'), false);
+    assert.strictEqual(railParentClasses.has('fb-layout-tweaks-right-rail-parent'), false);
+  });
 });
