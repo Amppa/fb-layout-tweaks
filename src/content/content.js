@@ -1543,7 +1543,7 @@
 
   // Button-Targeted Hover Expand Manager (Zero-Pixel Guessing, Clean Flyout)
 
-  const LEFT_RAIL_EXCLUDE_ANCESTORS = 'header *, [role="banner"] *, [data-pagelet="Header"] *';
+  const LEFT_RAIL_EXCLUDE_ANCESTORS = 'header, [role="banner"], [data-pagelet="Header"]';
 
   function getLeftRailContainer(node) {
     if (!node || !node.closest) return null;
@@ -1573,17 +1573,14 @@
     const target = e.target;
     if (!target) return;
 
-    // Check DOM hierarchy (rail container or any button / link / listitem / text / overlay item)
+    // Check DOM hierarchy (excluding top header/banner landmarks)
     const railContainer = getLeftRailContainer(target);
-    const isOverItem = Boolean(railContainer || (target.closest && target.closest(
-      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]) :is(a, [role="button"], [role="listitem"], li, [data-visualcompletion])'
-    )));
 
     // Zero-reflow boundary check:
     // The left expanded drawer occupies [0, 340px] (320px expanded width + 20px grace buffer)
     // below the top navigation bar (56px). Pure numeric comparison avoids forced synchronous layout.
     let isInsideDrawerBounds = false;
-    if (isRailExpanded && !railContainer && !isOverItem) {
+    if (isRailExpanded && !railContainer) {
       if (typeof e.clientX === 'number' && typeof e.clientY === 'number') {
         if (e.clientX >= 0 && e.clientX <= 340 && e.clientY >= 50) {
           isInsideDrawerBounds = true;
@@ -1591,7 +1588,7 @@
       }
     }
 
-    const isHoverActive = Boolean(railContainer || isOverItem || isInsideDrawerBounds);
+    const isHoverActive = Boolean(railContainer || isInsideDrawerBounds);
 
     if (isHoverActive) {
       if (collapseTimer) {
