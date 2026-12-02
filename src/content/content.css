@@ -254,8 +254,8 @@ html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(
 html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
   div:has(> :is(h1, h2, h3, [role="heading"])),
   span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
   div:has(> :is(h1, h2, h3, [role="heading"])),
   span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]) {
   opacity: 1 !important;
@@ -268,16 +268,6 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is
 /* ==========================================================================
    Left Rail Specifics
    ========================================================================== */
-
-/* Left Rail Drawer: Anchored to Left Edge */
-html.fb-layout-tweaks-hover-expand-left-rail :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"])>div {
-  left: 0 !important;
-}
-
-/* Left Rail Drawer: Expanded Shadow */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"])>div {
-  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3) !important;
-}
 
 /* Left Rail Collapsed: Hide bottom legal footer (Privacy, Terms, Cookies...) */
 html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(footer,
@@ -495,16 +485,6 @@ html.fb-layout-tweaks-hide-top-gaming :is(header, [role="banner"], [data-pagelet
    Right Rail Specifics
    ========================================================================== */
 
-/* Right Rail Drawer: Anchored to Right Edge */
-html.fb-layout-tweaks-hover-expand-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *)>div {
-  right: 0 !important;
-}
-
-/* Right Rail Drawer: Expanded Shadow */
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *)>div {
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.3) !important;
-}
-
 /* Right Rail Collapsed: Hide Contacts header icon buttons (search + more options) without layout shift */
 html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(div[data-focus-target="right_rail"],
   div[aria-haspopup="menu"][role="button"]) {
@@ -534,7 +514,6 @@ html.fb-layout-tweaks-hide-right-metaai .fb-layout-tweaks-hide-right-metaai-node
 }
 
 /* Right Rail Completely Hidden Mode (gated by trimRightRail === 'hidden') */
-html.fb-layout-tweaks-hide-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container, div[role="complementary"]):not([role="dialog"] *):not(:is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container, div[role="complementary"]) *),
 html.fb-layout-tweaks-hide-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container, div[role="complementary"]):not([role="dialog"] *) {
   display: none !important;
   width: 0 !important;
@@ -617,8 +596,6 @@ html.fb-layout-tweaks-center-main-feed:has(:is([role="dialog"], [aria-modal="tru
    size only the single column child (depth 1) so % does not compound down
    the chain; deeper levels stay 100% fill.
    ========================================================================== */
-html.fb-layout-tweaks-feed-width-1000 { --fb-lt-feed-width: 1000px; }
-html.fb-layout-tweaks-feed-width-1600 { --fb-lt-feed-width: 1600px; }
 html.fb-layout-tweaks-feed-width-50,
 html.fb-layout-tweaks-feed-width-60,
 html.fb-layout-tweaks-feed-width-70,

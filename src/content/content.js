@@ -146,8 +146,6 @@
       else if (feedWidth === 'w80') classes.add('fb-layout-tweaks-feed-width-80');
       else if (feedWidth === 'w90') classes.add('fb-layout-tweaks-feed-width-90');
       else if (feedWidth === 'w100') classes.add('fb-layout-tweaks-feed-width-100');
-      else if (feedWidth === 'w1000') classes.add('fb-layout-tweaks-feed-width-1000');
-      else if (feedWidth === 'w1600') classes.add('fb-layout-tweaks-feed-width-1600');
 
       if (isWidePage && feedWidth && feedWidth !== 'default') {
         classes.add('fb-layout-tweaks-wide-page');
@@ -1418,9 +1416,6 @@
           leftRailSpans: leftStats?.spansCount || 0,
           leftRailCandidates: leftStats?.candidateCount || 0,
           rightRailMs: t4 - t3,
-          dockMs: 0,
-          dockBubbles: 0,
-          dockRectCalls: 0,
           timestamp: Date.now()
         }
       }));
@@ -1703,34 +1698,17 @@
       return;
     }
 
-    // Check if mouse is directly over any right rail contact row / button / link or rail container
-    const isOverItem = Boolean(target.closest(':is(a, [role="button"], [role="listitem"], li)'));
-    const isOverRail = Boolean(rail || isRightRailExpanded);
-
-    if (isOverItem || isOverRail) {
-      if (rightCollapseTimer) {
-        clearTimeout(rightCollapseTimer);
-        rightCollapseTimer = null;
-      }
-      if (!isRightRailExpanded && !rightExpandTimer) {
-        // Instant microtask response on direct item hover for zero perceived latency
-        rightExpandTimer = setTimeout(() => {
-          setRightRailExpanded(true);
-          rightExpandTimer = null;
-        }, 0);
-      }
-    } else {
-      if (rightExpandTimer) {
-        clearTimeout(rightExpandTimer);
+    // Mouse is over the right rail container (guaranteed truthy after early return above)
+    if (rightCollapseTimer) {
+      clearTimeout(rightCollapseTimer);
+      rightCollapseTimer = null;
+    }
+    if (!isRightRailExpanded && !rightExpandTimer) {
+      // Instant microtask response on direct hover for zero perceived latency
+      rightExpandTimer = setTimeout(() => {
+        setRightRailExpanded(true);
         rightExpandTimer = null;
-      }
-      if (isRightRailExpanded && !rightCollapseTimer) {
-        // Safe 280ms grace period so cursor navigating between items won't jitter
-        rightCollapseTimer = setTimeout(() => {
-          setRightRailExpanded(false);
-          rightCollapseTimer = null;
-        }, 280);
-      }
+      }, 0);
     }
 
     if (isDebug) {
@@ -1742,8 +1720,7 @@
               type: 'hover',
               target: 'right',
               durationMs: dur,
-              isOverItem,
-              isOverRail,
+              isOverRail: true,
               isRightRailExpanded,
               timestamp: Date.now()
             }
