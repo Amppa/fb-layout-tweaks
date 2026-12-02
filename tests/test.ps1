@@ -1,4 +1,4 @@
-# tests/test.ps1
+﻿# tests/test.ps1
 # Pure PowerShell unit test runner (Zero dependencies, works out-of-the-box on Windows)
 
 $ErrorActionPreference = "Stop"
@@ -23,8 +23,8 @@ $enPath = Join-Path $rootDir "_locales/en/messages.json"
 $zhPath = Join-Path $rootDir "_locales/zh_TW/messages.json"
 
 if ((Test-Path $enPath) -and (Test-Path $zhPath)) {
-    $enJson = Get-Content $enPath -Raw | ConvertFrom-Json
-    $zhJson = Get-Content $zhPath -Raw | ConvertFrom-Json
+    $enJson = Get-Content $enPath -Raw -Encoding UTF8 | ConvertFrom-Json
+    $zhJson = Get-Content $zhPath -Raw -Encoding UTF8 | ConvertFrom-Json
 
     $enKeys = $enJson.PSObject.Properties.Name | Sort-Object
     $zhKeys = $zhJson.PSObject.Properties.Name | Sort-Object
@@ -38,7 +38,7 @@ if ((Test-Path $enPath) -and (Test-Path $zhPath)) {
 # Test 2: Verify options.html accessibility (aria-label)
 $optionsHtmlPath = Join-Path $rootDir "src/options/options.html"
 if (Test-Path $optionsHtmlPath) {
-    $htmlContent = Get-Content $optionsHtmlPath -Raw
+    $htmlContent = Get-Content $optionsHtmlPath -Raw -Encoding UTF8
     $inputsWithoutAria = [regex]::Matches($htmlContent, '<input[^>]+id="([^"]+)"[^>]*>') | Where-Object {
         $_.Value -notmatch 'aria-label='
     }
@@ -50,7 +50,7 @@ if (Test-Path $optionsHtmlPath) {
 # Test 3: Verify defaults.js keys are present in options.html
 $defaultsPath = Join-Path $rootDir "src/shared/defaults.js"
 if (Test-Path $defaultsPath) {
-    $defaultsText = Get-Content $defaultsPath -Raw
+    $defaultsText = Get-Content $defaultsPath -Raw -Encoding UTF8
     $showKeys = [regex]::Matches($defaultsText, '(show[A-Za-z0-9]+)\s*:') | ForEach-Object { $_.Groups[1].Value }
     
     $fixedKeys = @('showLeftProfile')
@@ -108,7 +108,7 @@ function Get-UiCleanClassName($key) {
 }
 
 if ((Test-Path $contentCssPath) -and (Test-Path $defaultsPath)) {
-    $cssContent = Get-Content $contentCssPath -Raw
+    $cssContent = Get-Content $contentCssPath -Raw -Encoding UTF8
     $missingCss = @()
     foreach ($key in $configurableKeys) {
         $className = Get-UiCleanClassName $key

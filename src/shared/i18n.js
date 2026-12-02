@@ -20,6 +20,7 @@ function resolveEffectiveLocale(prefLocale) {
 
 async function loadLocaleMessages(locale) {
   const effectiveLocale = resolveEffectiveLocale(locale);
+  if (localeMessages && currentLocale === effectiveLocale) return;
   try {
     const res = await fetch(chrome.runtime.getURL(`_locales/${effectiveLocale}/messages.json`));
     localeMessages = await res.json();
