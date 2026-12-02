@@ -254,8 +254,8 @@ html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(
 html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
   div:has(> :is(h1, h2, h3, [role="heading"])),
   span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
   div:has(> :is(h1, h2, h3, [role="heading"])),
   span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]) {
   opacity: 1 !important;
@@ -268,16 +268,6 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is
 /* ==========================================================================
    Left Rail Specifics
    ========================================================================== */
-
-/* Left Rail Drawer: Anchored to Left Edge */
-html.fb-layout-tweaks-hover-expand-left-rail :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"])>div {
-  left: 0 !important;
-}
-
-/* Left Rail Drawer: Expanded Shadow */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"])>div {
-  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.3) !important;
-}
 
 /* Left Rail Collapsed: Hide bottom legal footer (Privacy, Terms, Cookies...) */
 html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(footer,
@@ -495,16 +485,6 @@ html.fb-layout-tweaks-hide-top-gaming :is(header, [role="banner"], [data-pagelet
    Right Rail Specifics
    ========================================================================== */
 
-/* Right Rail Drawer: Anchored to Right Edge */
-html.fb-layout-tweaks-hover-expand-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *)>div {
-  right: 0 !important;
-}
-
-/* Right Rail Drawer: Expanded Shadow */
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *)>div {
-  box-shadow: -4px 0 16px rgba(0, 0, 0, 0.3) !important;
-}
-
 /* Right Rail Collapsed: Hide Contacts header icon buttons (search + more options) without layout shift */
 html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(div[data-focus-target="right_rail"],
   div[aria-haspopup="menu"][role="button"]) {
@@ -534,7 +514,6 @@ html.fb-layout-tweaks-hide-right-metaai .fb-layout-tweaks-hide-right-metaai-node
 }
 
 /* Right Rail Completely Hidden Mode (gated by trimRightRail === 'hidden') */
-html.fb-layout-tweaks-hide-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container, div[role="complementary"]):not([role="dialog"] *):not(:is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container, div[role="complementary"]) *),
 html.fb-layout-tweaks-hide-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container, div[role="complementary"]):not([role="dialog"] *) {
   display: none !important;
   width: 0 !important;
@@ -560,39 +539,39 @@ html.fb-layout-tweaks-hide-right-rail .fb-layout-tweaks-right-rail-parent:has(> 
    wide screens where both rails are visible.
    Strictly excludes photo viewer / lightbox / dialog overlays to prevent X-offset.
    ========================================================================== */
-html.fb-layout-tweaks-center-main-feed :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])):not(:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))) {
+html.fb-layout-tweaks-center-main-feed :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
   margin-inline: auto !important;
   justify-self: center !important;
 }
 
 @media (min-width: 1260px) {
   /* Both rails collapsed (72 / 72): symmetric, no compensation */
-  html.fb-layout-tweaks-center-main-feed.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-hover-expand-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])):not(:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))) {
+  html.fb-layout-tweaks-center-main-feed.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-hover-expand-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
     transform: none !important;
   }
 
   /* Left native + right collapsed: shift left by half the width difference */
-  html.fb-layout-tweaks-center-main-feed:not(.fb-layout-tweaks-hover-expand-left-rail).fb-layout-tweaks-hover-expand-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])):not(:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))) {
+  html.fb-layout-tweaks-center-main-feed:not(.fb-layout-tweaks-hover-expand-left-rail).fb-layout-tweaks-hover-expand-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
     transform: translateX(calc((var(--fb-lt-rail-collapsed-width) - var(--fb-lt-left-rail-expanded-width)) / 2)) !important;
   }
 
   /* Left collapsed + right native: shift right by half the width difference */
-  html.fb-layout-tweaks-center-main-feed.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-hover-expand-right-rail):not(.fb-layout-tweaks-hide-right-rail) :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])):not(:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))) {
+  html.fb-layout-tweaks-center-main-feed.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-hover-expand-right-rail):not(.fb-layout-tweaks-hide-right-rail) :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
     transform: translateX(calc((var(--fb-lt-right-rail-expanded-width) - var(--fb-lt-rail-collapsed-width)) / 2)) !important;
   }
 
   /* Both rails native: shift by half the native width difference */
-  html.fb-layout-tweaks-center-main-feed:not(.fb-layout-tweaks-hover-expand-left-rail):not(.fb-layout-tweaks-hover-expand-right-rail):not(.fb-layout-tweaks-hide-right-rail) :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])):not(:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))) {
+  html.fb-layout-tweaks-center-main-feed:not(.fb-layout-tweaks-hover-expand-left-rail):not(.fb-layout-tweaks-hover-expand-right-rail):not(.fb-layout-tweaks-hide-right-rail) :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
     transform: translateX(calc((var(--fb-lt-right-rail-expanded-width) - var(--fb-lt-left-rail-expanded-width)) / 2)) !important;
   }
 
   /* Left collapsed + right hidden: shift left by half the collapsed width (0 - 72) / 2 = -36px */
-  html.fb-layout-tweaks-center-main-feed.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-hide-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])):not(:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))) {
+  html.fb-layout-tweaks-center-main-feed.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-hide-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
     transform: translateX(calc((0px - var(--fb-lt-rail-collapsed-width)) / 2)) !important;
   }
 
   /* Left native + right hidden: shift left by half the left native width (0 - 360) / 2 = -180px */
-  html.fb-layout-tweaks-center-main-feed:not(.fb-layout-tweaks-hover-expand-left-rail).fb-layout-tweaks-hide-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])):not(:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))) {
+  html.fb-layout-tweaks-center-main-feed:not(.fb-layout-tweaks-hover-expand-left-rail).fb-layout-tweaks-hide-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
     transform: translateX(calc((0px - var(--fb-lt-left-rail-expanded-width)) / 2)) !important;
   }
 }
@@ -617,8 +596,6 @@ html.fb-layout-tweaks-center-main-feed:has(:is([role="dialog"], [aria-modal="tru
    size only the single column child (depth 1) so % does not compound down
    the chain; deeper levels stay 100% fill.
    ========================================================================== */
-html.fb-layout-tweaks-feed-width-1000 { --fb-lt-feed-width: 1000px; }
-html.fb-layout-tweaks-feed-width-1600 { --fb-lt-feed-width: 1600px; }
 html.fb-layout-tweaks-feed-width-50,
 html.fb-layout-tweaks-feed-width-60,
 html.fb-layout-tweaks-feed-width-70,
@@ -640,7 +617,7 @@ html.fb-layout-tweaks-wide-page {
   --fb-lt-feed-min-width: 1300px;
 }
 
-html[class*="fb-layout-tweaks-feed-width-"] :has(> :is([role="main"], [data-pagelet="Feed"])):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) {
+html[class*="fb-layout-tweaks-feed-width-"] div:has(> :is([role="main"], [data-pagelet="Feed"])):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) {
   max-width: 100% !important;
   box-sizing: border-box !important;
   overflow-x: clip !important;

@@ -28,11 +28,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (input.id) switches[input.id] = input;
   });
 
-  // Hide switches (right sidebar): checkbox checked = hidden, stored show* value negated.
-  const INVERTED_KEYS = (typeof self !== 'undefined' && self.INVERTED_KEYS) || new Set(['showRightSponsored', 'showRightBirthdays', 'showRightMetaAI', 'showLeftShortcuts']);
-  const toUIChecked = (typeof self !== 'undefined' && self.toUIChecked) || ((key, storedValue) => INVERTED_KEYS.has(key) ? !storedValue : storedValue);
-  const toStoredValue = (typeof self !== 'undefined' && self.toStoredValue) || ((key, uiChecked) => INVERTED_KEYS.has(key) ? !uiChecked : uiChecked);
-
   const pillGrids = Array.from(document.querySelectorAll('.pill-grid'));
   pillGrids.forEach(grid => {
     Array.from(grid.children).forEach((pill, index) => {
@@ -75,9 +70,10 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
-  // Load language preference (auto, en, zh_TW)
+  // Load initial settings once (single-user: legacy hide* keys are ignored)
   const { settings: initialSettings } = await chrome.storage.local.get('settings');
-  const prefLocale = sanitizeSettingValue('locale', initialSettings?.locale);
+  const settings = initialSettings || {};
+  const prefLocale = sanitizeSettingValue('locale', settings.locale);
   const localeSelect = document.getElementById('locale');
 
   async function updateLocale(locale, persist = false) {
@@ -103,10 +99,6 @@ document.addEventListener('DOMContentLoaded', async () => {
       await updateLocale(localeSelect.value, true);
     });
   }
-
-  // Load initial settings (single-user: legacy hide* keys are ignored)
-  const data = await chrome.storage.local.get('settings');
-  const settings = data.settings || {};
 
   updateMasterUI(settings.enabled !== false);
 
