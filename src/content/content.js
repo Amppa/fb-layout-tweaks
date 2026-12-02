@@ -22,12 +22,14 @@
   let crisisLabelScanAfter = 0;
   let adsManagerTaggedEl = null;
   let crisisResponseTaggedEl = null;
+  let shortcutsTaggedEl = null;
 
   function resetLeftRailLabelScanCache() {
     adsLabelScanAfter = 0;
     crisisLabelScanAfter = 0;
     adsManagerTaggedEl = null;
     crisisResponseTaggedEl = null;
+    shortcutsTaggedEl = null;
   }
 
   const RAIL_MISS_COOLDOWN_MS = 250;
@@ -479,6 +481,7 @@
   ]);
 
   function clearShortcutsTags() {
+    shortcutsTaggedEl = null;
     if (typeof document === 'undefined') return;
     const tagged = document.querySelectorAll('.' + SHORTCUTS_NODE_CLASS);
     for (const el of tagged) {
@@ -492,8 +495,14 @@
 
   function tagShortcutsSection(root) {
     if (!root) return;
+    if (isConnectedEl(shortcutsTaggedEl) && isDescendantOf(shortcutsTaggedEl, root)) return;
+    shortcutsTaggedEl = null;
+
     const alreadyTagged = root.querySelector('.' + SHORTCUTS_NODE_CLASS);
-    if (alreadyTagged && alreadyTagged.isConnected !== false) return;
+    if (alreadyTagged && alreadyTagged.isConnected !== false) {
+      shortcutsTaggedEl = alreadyTagged;
+      return;
+    }
 
     let targetOrigin = null;
 
@@ -538,6 +547,7 @@
 
     // B) Tag the shortcuts header/section block
     targetBlock.classList.add(SHORTCUTS_NODE_CLASS);
+    shortcutsTaggedEl = targetBlock;
 
     // C) Tag following sibling lists/items (e.g., shortcut links ul/div) until footer is reached
     let sibling = targetBlock.nextElementSibling;
@@ -1372,36 +1382,26 @@
     scanScheduled = false;
     lastScanAt = nowMs();
     const isDebug = typeof document !== 'undefined' && Boolean(document.documentElement?.dataset?.fbLtDebug);
-    if (!isDebug) {
-      checkUrlChange();
-      tagRailContainers();
-      scanLeftRailDynamicItems();
-      scanRightRailDynamicItems();
-      if (currentSettings && currentSettings.enabled !== false && currentSettings.extendShareToGroupList === true) {
-        tagShareGroupPanel();
-      }
-      if (currentSettings && isSidebarScopeActive(currentSettings) && currentSettings.trimMainFeed !== false && currentSettings.feedMediaHeight && currentSettings.feedMediaHeight !== 'default') {
-        scanAndScaleFeedMedia(currentSettings.feedMediaHeight);
-      }
-      recoverHealthIfFound();
-      return;
-    }
+    const t0 = isDebug ? performance.now() : 0;
 
-    const t0 = performance.now();
     checkUrlChange();
-    const t1 = performance.now();
+    const t1 = isDebug ? performance.now() : 0;
     const tagStats = tagRailContainers();
-    const t2 = performance.now();
+    const t2 = isDebug ? performance.now() : 0;
     const leftStats = scanLeftRailDynamicItems();
-    const t3 = performance.now();
+    const t3 = isDebug ? performance.now() : 0;
     scanRightRailDynamicItems();
-    const t4 = performance.now();
+    const t4 = isDebug ? performance.now() : 0;
+
     if (currentSettings && currentSettings.enabled !== false && currentSettings.extendShareToGroupList === true) {
       tagShareGroupPanel();
     }
     if (currentSettings && isSidebarScopeActive(currentSettings) && currentSettings.trimMainFeed !== false && currentSettings.feedMediaHeight && currentSettings.feedMediaHeight !== 'default') {
       scanAndScaleFeedMedia(currentSettings.feedMediaHeight);
     }
+    recoverHealthIfFound();
+
+    if (!isDebug) return;
 
     try {
       document.dispatchEvent(new CustomEvent('__fb_lt_perf__', {
@@ -1467,7 +1467,7 @@
     const isLeftActive = isLeftSidebarActive(settings);
     const isAdsManagerActive = isLeftActive && settings.showLeftAdsManager === false && !isConnectedEl(adsManagerTaggedEl);
     const isCrisisResponseActive = isLeftActive && settings.showLeftCrisisResponse === false && !isConnectedEl(crisisResponseTaggedEl);
-    const isShortcutsActive = isLeftActive && settings.showLeftShortcuts === false && (typeof document !== 'undefined' && !document.querySelector('.' + SHORTCUTS_NODE_CLASS));
+    const isShortcutsActive = isLeftActive && settings.showLeftShortcuts === false && !isConnectedEl(shortcutsTaggedEl);
     const isFeedMediaActive = isSidebarScopeActive(settings) &&
       settings.trimMainFeed !== false &&
       Boolean(settings.feedMediaHeight) && settings.feedMediaHeight !== 'default';
