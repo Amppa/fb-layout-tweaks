@@ -112,11 +112,11 @@ test('isSafeExclusiveContainer approves dedicated single-child wrapper for targe
 function withMockDom({ hidden = false, docClasses = [], mains = [], railParents = [] }, fn) {
   const prevDoc = globalThis.document;
   const prevWin = globalThis.window;
-  const prevWarn = console.warn;
+  const prevInfo = console.info;
 
   const classSet = new Set(docClasses);
-  const warnings = [];
-  console.warn = (msg) => warnings.push(msg);
+  const logs = [];
+  console.info = (msg) => logs.push(msg);
 
   globalThis.window = {
     location: { pathname: '/' },
@@ -145,56 +145,82 @@ function withMockDom({ hidden = false, docClasses = [], mains = [], railParents 
   setCurrentSettings({ enabled: true, sidebarScope: 'global' });
 
   try {
-    return fn({ classSet, warnings });
+    return fn({ classSet, logs });
   } finally {
     setCurrentSettings(null);
     globalThis.document = prevDoc;
     globalThis.window = prevWin;
-    console.warn = prevWarn;
+    console.info = prevInfo;
   }
 }
 
 test('verifyLayoutHealth skips check when tab is hidden in background', () => {
-  const collapsedMain = { offsetWidth: 0, offsetHeight: 0 };
+  const collapsedMain = { offsetWidth: 0, offsetHeight: 0, closest: () => ({}) };
   withMockDom({
     hidden: true,
     docClasses: ['fb-layout-tweaks-hide-right-rail'],
     mains: [collapsedMain]
-  }, ({ classSet, warnings }) => {
+  }, ({ classSet, logs }) => {
     assert.strictEqual(verifyLayoutHealth(), true);
-    assert.strictEqual(warnings.length, 0);
+    assert.strictEqual(logs.length, 0);
     assert.ok(classSet.has('fb-layout-tweaks-hide-right-rail'));
   });
 });
 
 test('verifyLayoutHealth skips check when no right-rail rules are active', () => {
-  const collapsedMain = { offsetWidth: 0, offsetHeight: 0 };
+  const collapsedMain = { offsetWidth: 0, offsetHeight: 0, closest: () => ({}) };
   withMockDom({
     hidden: false,
     docClasses: [],
     mains: [collapsedMain]
-  }, ({ warnings }) => {
+  }, ({ logs }) => {
     assert.strictEqual(verifyLayoutHealth(), true);
-    assert.strictEqual(warnings.length, 0);
+    assert.strictEqual(logs.length, 0);
   });
 });
 
 test('verifyLayoutHealth passes when a hidden SPA [role="main"] precedes a visible one', () => {
-  const hiddenMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'none', visibility: 'visible' } };
-  const visibleMain = { offsetWidth: 680, offsetHeight: 900, _style: { display: 'block', visibility: 'visible' } };
+  const hiddenMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'none', visibility: 'visible' }, closest: () => ({}) };
+  const visibleMain = { offsetWidth: 680, offsetHeight: 900, _style: { display: 'block', visibility: 'visible' }, closest: () => null };
   withMockDom({
     hidden: false,
     docClasses: ['fb-layout-tweaks-hide-right-rail'],
     mains: [hiddenMain, visibleMain]
-  }, ({ classSet, warnings }) => {
+  }, ({ classSet, logs }) => {
     assert.strictEqual(verifyLayoutHealth(), true);
-    assert.strictEqual(warnings.length, 0);
+    assert.strictEqual(logs.length, 0);
+    assert.ok(classSet.has('fb-layout-tweaks-hide-right-rail'));
+  });
+});
+
+test('verifyLayoutHealth treats display:contents main container with 0x0 offset box as healthy', () => {
+  const contentsMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'contents', visibility: 'visible' }, closest: () => ({}) };
+  withMockDom({
+    hidden: false,
+    docClasses: ['fb-layout-tweaks-hide-right-rail'],
+    mains: [contentsMain]
+  }, ({ classSet, logs }) => {
+    assert.strictEqual(verifyLayoutHealth(), true);
+    assert.strictEqual(logs.length, 0);
+    assert.ok(classSet.has('fb-layout-tweaks-hide-right-rail'));
+  });
+});
+
+test('verifyLayoutHealth ignores collapsed main container not enclosed by right-rail rules', () => {
+  const unrelatedCollapsedMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'block', visibility: 'visible' }, closest: () => null };
+  withMockDom({
+    hidden: false,
+    docClasses: ['fb-layout-tweaks-hide-right-rail'],
+    mains: [unrelatedCollapsedMain]
+  }, ({ classSet, logs }) => {
+    assert.strictEqual(verifyLayoutHealth(), true);
+    assert.strictEqual(logs.length, 0);
     assert.ok(classSet.has('fb-layout-tweaks-hide-right-rail'));
   });
 });
 
 test('verifyLayoutHealth trips circuit breaker when all main landmarks are collapsed under active right-rail rules', () => {
-  const collapsedMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'block', visibility: 'visible' } };
+  const collapsedMain = { offsetWidth: 0, offsetHeight: 0, _style: { display: 'block', visibility: 'visible' }, closest: () => ({}) };
   const railParentClasses = new Set(['fb-layout-tweaks-right-rail-parent']);
   const railParent = {
     classList: {
@@ -206,9 +232,9 @@ test('verifyLayoutHealth trips circuit breaker when all main landmarks are colla
     docClasses: ['fb-layout-tweaks-hide-right-rail'],
     mains: [collapsedMain],
     railParents: [railParent]
-  }, ({ classSet, warnings }) => {
+  }, ({ classSet, logs }) => {
     assert.strictEqual(verifyLayoutHealth(), false);
-    assert.strictEqual(warnings.length, 1);
+    assert.strictEqual(logs.length, 1);
     assert.strictEqual(classSet.has('fb-layout-tweaks-hide-right-rail'), false);
     assert.strictEqual(railParentClasses.has('fb-layout-tweaks-right-rail-parent'), false);
   });

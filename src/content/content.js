@@ -1069,8 +1069,8 @@
    */
   function tripLayoutCircuitBreaker(reason) {
     try {
-      if (typeof console !== 'undefined' && console.warn) {
-        console.warn('[FB Layout Tweaks] Circuit breaker triggered: ' + reason);
+      if (typeof console !== 'undefined' && console.info) {
+        console.info('[FB Layout Tweaks] Circuit breaker triggered: ' + reason);
       }
       if (typeof document !== 'undefined') {
         const docEl = document.documentElement;
@@ -1087,10 +1087,21 @@
     } catch (_) {}
   }
 
+  const RIGHT_RAIL_IMPACT_SELECTOR = '.fb-layout-tweaks-right-rail, .fb-layout-tweaks-right-rail-parent, [data-pagelet="RightRail"], #right_rail_container, div[role="complementary"]';
+
   function isElementCollapsedOrHidden(el) {
     const s = (typeof window !== 'undefined' && window.getComputedStyle) ? window.getComputedStyle(el) : null;
-    if (s && (s.display === 'none' || s.visibility === 'hidden')) return true;
+    if (s) {
+      if (s.display === 'none' || s.visibility === 'hidden') return true;
+      // display: contents generates no layout box (offsetWidth/Height are always 0) while children render visibly
+      if (s.display === 'contents') return false;
+    }
     return typeof el.offsetHeight === 'number' && el.offsetHeight === 0 && el.offsetWidth === 0;
+  }
+
+  function isAffectedByRightRailRules(el) {
+    if (!el || typeof el.closest !== 'function') return false;
+    return Boolean(el.closest(RIGHT_RAIL_IMPACT_SELECTOR));
   }
 
   function hasActiveRightRailRules() {
@@ -1122,7 +1133,7 @@
 
     // Healthy if at least one main/feed landmark is visible (FB SPA often retains hidden cached [role="main"] nodes)
     const hasVisibleMain = candidates.some((el) => !isElementCollapsedOrHidden(el));
-    if (!hasVisibleMain) {
+    if (!hasVisibleMain && candidates.some(isAffectedByRightRailRules)) {
       tripLayoutCircuitBreaker('Main feed collapsed to zero dimensions or display:none');
       return false;
     }
