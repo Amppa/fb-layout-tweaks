@@ -10,7 +10,7 @@ const assert = require('node:assert');
 globalThis.self ??= globalThis;
 require('../src/shared/defaults.js');
 
-test('Photo overlay maintains feed scope and prevents layout shift', () => {
+test('Home overlays preserve feed scope through route and dialog changes', () => {
   // Clear any existing debug exports or state
   delete require.cache[require.resolve('../src/content/content.js')];
 
@@ -86,11 +86,15 @@ test('Photo overlay maintains feed scope and prevents layout shift', () => {
     sidebarScope: 'homeOnly',
     trimMainFeed: true,
     centerMainFeed: true,
+    feedWidth: 'w70',
     feedFontSize: 'f150',
     feedMediaHeight: 'h50',
     hoverExpandLeftRail: true,
     trimRightRail: 'hidden'
   };
+
+  pathname = '/groups/example/posts/123';
+  assert.strictEqual(isSidebarScopeActive(settings), false, 'Direct group post loads do not inherit home scope');
 
   // 1. Initial State on Home Feed (/)
   pathname = '/';
@@ -122,7 +126,24 @@ test('Photo overlay maintains feed scope and prevents layout shift', () => {
   const restoredClasses = deriveLayoutClasses(settings, isSidebarScopeActive(settings));
   assert.deepStrictEqual([...restoredClasses].sort(), [...homeClasses].sort(), 'Classes must remain stable when closing overlay');
 
+  // The group post route can commit while the homepage is still visible.
+  pathname = '/groups/example/posts/123';
+  assert.deepStrictEqual(deriveLayoutClasses(settings, isSidebarScopeActive(settings)), homeClasses);
+  overlayInDom = true;
+  assert.strictEqual(isSidebarScopeActive(settings), true);
+  mockFeedElement.isConnected = false;
+  assert.strictEqual(isSidebarScopeActive(settings), false, 'An unrelated dialog cannot hold home scope after the original feed detaches');
+
+  pathname = '/';
+  mockFeedElement.isConnected = true;
+  overlayInDom = false;
+  assert.strictEqual(isSidebarScopeActive(settings), true);
+  pathname = '/groups/example/';
+  assert.strictEqual(isSidebarScopeActive(settings), false, 'Opening an actual group exits home scope even while the original feed is connected');
+
   // 5. Genuine navigation to non-feed page (e.g. /marketplace/) unmounts feed
+  pathname = '/';
+  assert.strictEqual(isSidebarScopeActive(settings), true);
   pathname = '/marketplace/';
   feedInDom = false;
   overlayInDom = false;
@@ -144,10 +165,14 @@ test('Lightbox / photo viewer stage is immune to centerMainFeed X-axis offset', 
     'Center feed rules must exclude descendants of dialog, aria-modal, and Media/Photo overlays'
   );
 
-  // 2. Verify document-level suspension when a lightbox overlay is present
+  // 2. Keep overlay detection local to the feed or viewer container.
   assert.ok(
-    cssContent.includes('html.fb-layout-tweaks-center-main-feed:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) :is([role="main"], [data-pagelet="Feed"])'),
-    'Must suspend feed translateX transform when any lightbox overlay is mounted in DOM'
+    !cssContent.includes('html.fb-layout-tweaks-center-main-feed:has('),
+    'A dialog in a separate portal must not invalidate centering across the document'
+  );
+  assert.ok(
+    cssContent.includes(':is([role="main"], [data-pagelet="Feed"]):has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))'),
+    'Keep the local reset when a feed contains a dialog'
   );
 
   // 3. Verify explicit immunity reset for photo viewer stage

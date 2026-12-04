@@ -271,6 +271,19 @@
 
   let lastAppliedFeedMediaMode = null;
   let isFeedScopeActive = false;
+  let homeFeedRoot = null;
+
+  function rememberHomeFeedRoot() {
+    if (!homeFeedRoot?.isConnected && typeof document !== 'undefined') {
+      homeFeedRoot = document.querySelector(
+        ':is([role="main"], [data-pagelet="Feed"], div[role="feed"]):not([role="dialog"] *, [aria-modal="true"] *)'
+      );
+    }
+  }
+
+  function isGroupPostPath(pathname) {
+    return /^\/groups\/[^/]+\/(?:posts|permalink)\/[^/]+(?:\/|$)/i.test(pathname);
+  }
 
   function hasConnectedHomeFeed() {
     if (typeof document === 'undefined') return false;
@@ -324,6 +337,12 @@
 
     if (isFeed) {
       isFeedScopeActive = true;
+      rememberHomeFeedRoot();
+      return true;
+    }
+
+    // The group post URL can commit before the dialog is mounted.
+    if (isFeedScopeActive && isGroupPostPath(pathname) && homeFeedRoot?.isConnected) {
       return true;
     }
 
@@ -339,6 +358,7 @@
     }
 
     isFeedScopeActive = false;
+    homeFeedRoot = null;
     return false;
   }
 
@@ -1178,15 +1198,37 @@
 
   let lastPathname = typeof window !== 'undefined' ? window.location.pathname : '';
 
+  function isHomePostDialogTransition(from, to) {
+    if (!from || currentSettings.sidebarScope === 'global' ||
+        !isFeedScopeActive || !homeFeedRoot?.isConnected || typeof self === 'undefined') {
+      return false;
+    }
+    const fromHome = self.isFeedPage?.(from);
+    const toHome = self.isFeedPage?.(to);
+    if (fromHome === toHome) return false;
+    const postPath = fromHome ? to : from;
+    return isGroupPostPath(postPath) || postPath === '/permalink.php' ||
+      /^\/(?:[^/]+\/)?(?:posts|permalink)\/[^/]+(?:\/|$)/i.test(postPath);
+  }
+
   function checkUrlChange() {
     if (typeof window === 'undefined') return;
     const currentPath = window.location.pathname;
-    if (currentPath !== lastPathname) {
+    const groupPostLostHomeFeed = isFeedScopeActive && homeFeedRoot?.isConnected === false &&
+      isGroupPostPath(currentPath);
+    if (currentPath !== lastPathname || groupPostLostHomeFeed) {
       lastPathname = currentPath;
       if (currentSettings) {
+        // The lifecycle observer discovers the dialog without refreshing the unchanged homepage.
+        if (isHomePostDialogTransition(appliedPathname, currentPath)) {
+          appliedPathname = currentPath;
+          return;
+        }
         applyUiCleanClasses(currentSettings);
         scheduleHealthChecks();
       }
+    } else if (!homeFeedRoot?.isConnected && typeof self !== 'undefined' && self.isFeedPage?.(currentPath)) {
+      rememberHomeFeedRoot();
     }
   }
 
