@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
 const {
-  addScanScope, tagRailElements, refreshRegionBindings, queueRegionMutations,
+  addScanScope, tagRailElements, tagFeedStructure, refreshRegionBindings, queueRegionMutations,
   handleLifecycleMutations, runThrottledScan, disconnectRegions, setCurrentSettings
 } = require('../src/content/content.js');
 
@@ -89,6 +89,38 @@ test('rail classification preserves icons and updates replaced heading contents'
   assert.equal(headingText.classList.contains('fb-layout-tweaks-rail-heading-text'), false);
 });
 
+test('feed structure markers follow carousel insertion and removal without marking overlay content', () => {
+  const shell = new Element('div');
+  const root = shell.append(new Element('div', { role: 'main' }));
+  const column = root.append(new Element('div'));
+  const wrapper = column.append(new Element('div'));
+  wrapper.append(new Element('div', { 'data-type': 'hscroll-child' }));
+  const overlay = column.append(new Element('div', { role: 'dialog' }));
+  const overlayWrapper = overlay.append(new Element('div'));
+  overlayWrapper.append(new Element('div', { 'data-type': 'hscroll-child' }));
+  tagFeedStructure(root, new Set([root]));
+  assert.equal(shell.classList.contains('fb-layout-tweaks-feed-shell'), true);
+  assert.equal(column.classList.contains('fb-layout-tweaks-feed-carousel'), false);
+  assert.equal(wrapper.classList.contains('fb-layout-tweaks-feed-carousel'), true);
+  assert.equal(overlayWrapper.classList.contains('fb-layout-tweaks-feed-carousel'), false);
+  wrapper.children = [];
+  tagFeedStructure(root, new Set(), new Set([wrapper]));
+  assert.equal(wrapper.classList.contains('fb-layout-tweaks-feed-carousel'), false);
+});
+
+test('regional rail markers identify interactive items independently of text labels', () => {
+  const rail = new Element('div');
+  const list = rail.append(new Element('ul'));
+  const row = list.append(new Element('li'));
+  const link = row.append(new Element('a'));
+  link.append(new Element('img'));
+  tagRailElements(rail, new Set([rail]));
+  assert.equal(list.classList.contains('fb-layout-tweaks-rail-item'), true);
+  assert.equal(row.classList.contains('fb-layout-tweaks-rail-item'), true);
+  assert.equal(link.classList.contains('fb-layout-tweaks-rail-interactive'), true);
+  assert.equal(link.classList.contains('fb-layout-tweaks-rail-label'), false);
+});
+
 function withRegions(callback) {
   const body = new Element('body');
   const feed = body.append(new Element('div', { role: 'main' }));
@@ -110,7 +142,7 @@ function withRegions(callback) {
   globalThis.cancelAnimationFrame = () => {};
   setCurrentSettings({ enabled: true, sidebarScope: 'global', trimLeftItems: false,
     hoverExpandLeftRail: false, trimRightRail: 'visible', trimMainFeed: true,
-    feedMediaHeight: 'default', extendShareToGroupList: true });
+    feedWidth: 'w70', feedMediaHeight: 'default', extendShareToGroupList: true });
   try {
     refreshRegionBindings();
     runThrottledScan();
@@ -153,6 +185,23 @@ test('dialogs inserted inside a feed receive their own regional observer', () =>
     handleLifecycleMutations([{ type: 'childList', target: feed, addedNodes: [dialog] }]);
     runThrottledScan();
     assert.ok(observers.some(observer => observer.root === dialog));
+  });
+});
+
+test('feed shell markers follow reparenting and are cleared when the feed is removed', () => {
+  withRegions(({ body, feed }) => {
+    const shell = body.append(new Element('div'));
+    body.children = body.children.filter(node => node !== feed);
+    shell.append(feed);
+    handleLifecycleMutations([{ type: 'childList', target: shell, addedNodes: [feed] }]);
+    runThrottledScan();
+    assert.equal(shell.classList.contains('fb-layout-tweaks-feed-shell'), true);
+    shell.children = [];
+    feed.isConnected = false;
+    feed.parentElement = null;
+    handleLifecycleMutations([{ type: 'childList', target: shell, addedNodes: [], removedNodes: [feed] }]);
+    runThrottledScan();
+    assert.equal(shell.classList.contains('fb-layout-tweaks-feed-shell'), false);
   });
 });
 

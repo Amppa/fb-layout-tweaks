@@ -146,7 +146,7 @@ git push origin v1.5.0
 ### Performance & Timing Logics
 - **Zero-FOUC Execution**: Content scripts run at `document_start` to apply root CSS tokens before first paint.
 - **Regional Updates**: A document-level lifecycle observer detects container replacement and SPA navigation. Separate observers route left rail, right rail, feed, and dialog changes into deduplicated subtree queues, batched through `requestAnimationFrame` at a minimum 150ms interval. Feed additions process new images without scanning sidebars. Image load and source changes retry image processing. Settings changes refresh the affected regions; disabling disconnects regional observers and clears queued work.
-- **Rail Markers**: JavaScript classifies changed rail elements and their ancestors as labels, label blocks, headings, heading text, or legal footers. CSS uses these marker classes for collapse/expand presentation. Keep classification local to the changed subtree and avoid restoring structural `:has()` selectors for these elements.
+- **Layout Markers**: JavaScript classifies changed rail elements and their ancestors as labels, headings, legal footers, interactive items, and bookmark categories. Bookmark matching retains its URL and primary-list guards inside the regional classifier. Feed updates mark layout shells and carousel ancestors, including removal and source/anchor attribute changes. CSS uses these classes for presentation; keep classification local to changed subtrees instead of restoring structural `:has()` rules for these elements.
 
 ### Selector Resilience & Scoped Rules
 - **No Transient Hashed Classes**: Never bind hide rules to transient hashed CSS classes (e.g. `.x193iq5w`).

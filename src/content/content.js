@@ -1401,12 +1401,145 @@
   const REGION_ANCHORS = '[data-pagelet="LeftRail"], [data-pagelet="RightRail"], #right_rail_container, [data-pagelet="Feed"], [role="navigation"], [role="complementary"], [role="main"], [role="feed"], [role="dialog"], [aria-modal="true"]';
   const RAIL_ICONS = 'svg, img, i, [role="img"]';
   const RAIL_HEADINGS = 'h1, h2, h3, [role="heading"]';
+  // Preserve bookmark URL and primary-list guards while classifying changed rail nodes.
+  const LEFT_ITEM_RULES = [
+    [
+      'messenger',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/messages"], a[href*="messenger.com"])'
+    ],
+    [
+      'friends',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/friends"])'
+    ],
+    [
+      'groups',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has( ' +
+      'a[href$="/groups/"], a[href$="/groups"], a[href*="/groups/?"], a[href*="/groups?"], ' +
+      'a[href*="/groups/feed"], a[href*="/groups/#"] )'
+    ],
+    [
+      'marketplace',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/marketplace"])'
+    ],
+    [
+      'reels',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/reel"], a[href*="/watch"], a[href*="/videos"])'
+    ],
+    [
+      'memories',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/memories"], a[href*="/onthisday"])'
+    ],
+    [
+      'saved',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/saved"])'
+    ],
+    [
+      'pages',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has( ' +
+      'a[href$="/pages/"], a[href$="/pages"], a[href*="/pages/?"], a[href*="/pages?"], a[href*="/pages/#"] ' +
+      ')'
+    ],
+    [
+      'events',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul:first-of-type, ' +
+      '[role="list"]:first-of-type) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/events"]:not([href*="birthday"]))'
+    ],
+    [
+      'birthdays',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="birthday"])'
+    ],
+    [
+      'gaming',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul:first-of-type, ' +
+      '[role="list"]:first-of-type) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/gaming"]:not([href*="games_video_bookmark"]):not([href*="video"]' +
+      '), a[href*="/games"]:not([href*="games_video_bookmark"]):not([href*="video"]), ' +
+      'a[href*="games_bookmark"]:not([href*="games_video_bookmark"]))'
+    ],
+    [
+      'gaming-video',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="games_video_bookmark"], a[href*="gaming/video"], ' +
+      'a[href*="gaming_video"])'
+    ],
+    [
+      'metaai',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/meta_ai"], a[href*="/metaai"], a[href*="meta.ai"], ' +
+      'a[aria-label*="Meta AI" i])'
+    ],
+    [
+      'ads-manager',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]:not(header ' +
+      '*):not([role="banner"] *)) :is(li, div[role="listitem"]):has( a[href*="adsmanager"], ' +
+      'a[href*="ads/manager"], a[href*="ads/manage"], a[href*="ad_campaign"], a[href*="bkmk_admgr"], ' +
+      'a[href*="ad_center"], a[href*="adcenter"], a[href*="ad_insights"], a[aria-label*="廣告管理員"], ' +
+      'a[aria-label*="廣告分析"], a[aria-label*="廣告中心"], a[aria-label*="Ads Manager" i], a[aria-label*="Ad ' +
+      'Center" i] )'
+    ],
+    [
+      'recent-ad-activity',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"], ' +
+      'div[role="button"]):has(a[href*="ads/activity"], a[aria-label*="廣告動態"], a[aria-label*="Ad Activity" ' +
+      'i])'
+    ],
+    [
+      'professional-dashboard',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="professional_dashboard"])'
+    ],
+    [
+      'messenger-kids',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="messenger_kids"], a[href*="/kids"])'
+    ],
+    [
+      'meta-quest',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="quest"])'
+    ],
+    [
+      'fundraisers',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/fundraisers"])'
+    ],
+    [
+      'crisis-response',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]:not(header ' +
+      '*):not([role="banner"] *)) :is(li, div[role="listitem"], ' +
+      'div[role="button"]):has(a[href*="crisisresponse"], a[href*="crisis_response"]), ' +
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]:not(header ' +
+      '*):not([role="banner"] *)) a[href*="crisisresponse"], :is(.fb-layout-tweaks-left-rail, ' +
+      '[data-pagelet="LeftRail"], div[role="navigation"]:not(header *):not([role="banner"] *)) ' +
+      'a[href*="crisis_response"]'
+    ],
+    [
+      'orders-payments',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, ' +
+      'div[role="listitem"]):has(a[href*="/facebook_pay"], a[href*="/orders"])'
+    ],
+    [
+      'feeds',
+      ':is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul:first-of-type, ' +
+      '[role="list"]:first-of-type) :is(li, div[role="listitem"]):has(a[href*="sk=h_chr"])'
+    ]
+  ];
   const RAIL_MARKERS = {
     label: 'fb-layout-tweaks-rail-label',
     block: 'fb-layout-tweaks-rail-label-block',
     heading: 'fb-layout-tweaks-rail-heading',
     headingText: 'fb-layout-tweaks-rail-heading-text',
-    footer: 'fb-layout-tweaks-rail-footer'
+    footer: 'fb-layout-tweaks-rail-footer',
+    item: 'fb-layout-tweaks-rail-item',
+    interactive: 'fb-layout-tweaks-rail-interactive'
   };
   const regionBindings = new Map();
   const pendingRegions = new Map();
@@ -1446,7 +1579,7 @@
     for (const scope of scopes) {
       if (!isDescendantOf(scope, root)) continue;
       candidates.add(scope);
-      for (const node of scope.querySelectorAll('div, span, h1, h2, h3, a, [role="button"], [role="heading"], footer, [role="contentinfo"]')) {
+      for (const node of scope.querySelectorAll('div, span, h1, h2, h3, a, ul, ol, li, [role="button"], [role="heading"], footer, [role="contentinfo"]')) {
         candidates.add(node);
       }
       for (let node = scope.parentElement; node && node !== root; node = node.parentElement) {
@@ -1485,19 +1618,73 @@
       const footer = node.matches('footer, [role="contentinfo"]') ||
         (node.matches('div') && !node.querySelector('ul, [role="list"], [role="listitem"]') &&
           Boolean(node.querySelector('a[href*="privacy"], a[href*="policies"], a[href*="cookies"], a[href*="/terms/"]')));
-      updates.push([node, {
+      const markers = {
         label: Boolean(inItem && node.matches('span') && noIcons),
         block: Boolean(inItem && node.matches('div') && noIcons && node.querySelector('span')),
         heading,
         headingText,
-        footer: Boolean(footer)
-      }]);
+        footer: Boolean(footer),
+        item: node.matches('ul, ol, li, div[role="listitem"], a, [role="button"]'),
+        interactive: node.matches('a, [role="button"]')
+      };
+      if (root.classList.contains('fb-layout-tweaks-left-rail')) {
+        const eligible = node.matches('li, div[role="listitem"], div[role="button"], a');
+        for (const [name, selector] of LEFT_ITEM_RULES) {
+          markers['fb-layout-tweaks-left-item-' + name] = eligible && node.matches(selector);
+        }
+      }
+      updates.push([node, markers]);
     }
     for (const [node, markers] of updates) {
       for (const [key, enabled] of Object.entries(markers)) {
-        const cls = RAIL_MARKERS[key];
+        const cls = RAIL_MARKERS[key] || key;
         if (node.classList.contains(cls) !== enabled) node.classList.toggle(cls, enabled);
       }
+    }
+  }
+
+  const FEED_TRAY_ANCHORS = '[data-type="hscroll-child"], [data-focus-target*="tray"]';
+  const FEED_OVERLAYS = '[role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]';
+  const FEED_SHELL_CLASS = 'fb-layout-tweaks-feed-shell';
+  const FEED_CAROUSEL_CLASS = 'fb-layout-tweaks-feed-carousel';
+
+  function tagFeedShell(parent) {
+    if (!parent?.matches('div')) return;
+    const enabled = !parent.closest(FEED_OVERLAYS) &&
+      Array.from(parent.children).some(child => child.matches('[role="main"], [data-pagelet="Feed"]'));
+    if (parent.classList.contains(FEED_SHELL_CLASS) !== enabled) parent.classList.toggle(FEED_SHELL_CLASS, enabled);
+  }
+
+  function tagFeedStructure(root, scopes, changedAncestors = []) {
+    tagFeedShell(root.parentElement);
+    const candidates = new Set();
+    for (const scope of scopes) {
+      if (!isDescendantOf(scope, root) || scope.matches('img')) continue;
+      const anchors = Array.from(scope.querySelectorAll(FEED_TRAY_ANCHORS));
+      if (scope.matches(FEED_TRAY_ANCHORS)) anchors.push(scope);
+      for (const anchor of anchors) {
+        for (let parent = anchor.parentElement; parent && parent !== root; parent = parent.parentElement) {
+          if (parent.matches('div')) candidates.add(parent);
+        }
+      }
+      for (const node of scope.querySelectorAll('.' + FEED_CAROUSEL_CLASS)) candidates.add(node);
+      if (scope.classList.contains(FEED_CAROUSEL_CLASS)) candidates.add(scope);
+      for (let node = scope; node && node !== root; node = node.parentElement) {
+        if (node.classList.contains(FEED_CAROUSEL_CLASS)) candidates.add(node);
+      }
+    }
+    for (const target of changedAncestors) {
+      for (let node = target; node && node !== root; node = node.parentElement) {
+        if (node.classList.contains(FEED_CAROUSEL_CLASS)) candidates.add(node);
+      }
+    }
+    for (const node of candidates) {
+      if (!isDescendantOf(node, root)) continue;
+      const feed = node.parentElement?.closest('[role="feed"], [data-pagelet="Feed"]');
+      const inFeed = feed && isDescendantOf(feed, root);
+      const inMain = root.matches('[role="main"]') && node.parentElement !== root;
+      const enabled = Boolean((inFeed || inMain) && !node.closest(FEED_OVERLAYS) && node.querySelector(FEED_TRAY_ANCHORS));
+      if (node.classList.contains(FEED_CAROUSEL_CLASS) !== enabled) node.classList.toggle(FEED_CAROUSEL_CLASS, enabled);
     }
   }
 
@@ -1507,10 +1694,13 @@
       const target = mutation.target?.nodeType === 1 ? mutation.target : mutation.target?.parentElement;
       if (!target || target.isConnected === false) continue;
       if (name === 'feed') {
-        if (mutation.type === 'attributes' && target.matches?.('img')) {
-          delete target.dataset.fbLtScaledMode;
+        if (mutation.type === 'attributes') {
+          if (target.matches('img') && (mutation.attributeName === 'src' || mutation.attributeName === 'srcset')) {
+            delete target.dataset.fbLtScaledMode;
+          }
           queueRegion(name, root, target);
         }
+        if (mutation.type === 'childList') queueRegion(name, root, target, false);
         for (const node of mutation.addedNodes || []) {
           if (node.nodeType === 1) queueRegion(name, root, node);
         }
@@ -1532,6 +1722,7 @@
     for (const [root, binding] of regionBindings) {
       binding.observer.disconnect();
       if (binding.onLoad) root.removeEventListener('load', binding.onLoad, true);
+      if (binding.name === 'feed') tagFeedShell(binding.parent);
     }
     regionBindings.clear();
     pendingRegions.clear();
@@ -1565,14 +1756,23 @@
       if (active.get(root) === binding.name) continue;
       binding.observer.disconnect();
       if (binding.onLoad) root.removeEventListener('load', binding.onLoad, true);
+      if (binding.name === 'feed') tagFeedShell(binding.parent);
       regionBindings.delete(root);
       pendingRegions.delete(root);
     }
     for (const [root, name] of active) {
       const isNew = !regionBindings.has(root);
+      const binding = regionBindings.get(root);
+      const moved = binding && binding.parent !== root.parentElement;
+      if (moved) {
+        if (name === 'feed') tagFeedShell(binding.parent);
+        binding.parent = root.parentElement;
+      }
       if (isNew) {
         const observer = new MutationObserver(records => queueRegionMutations(name, root, records));
-        const attributes = name === 'feed' ? ['src', 'srcset'] : ['href', 'aria-label', 'role'];
+        const attributes = name === 'feed'
+          ? ['src', 'srcset', 'data-type', 'data-focus-target', 'role', 'data-pagelet']
+          : ['href', 'aria-label', 'role'];
         observer.observe(root, { childList: true, subtree: true, characterData: name !== 'feed', attributes: true, attributeFilter: attributes });
         const onLoad = name === 'feed' ? event => {
           if (event.target.matches?.('img')) {
@@ -1581,9 +1781,9 @@
           }
         } : null;
         if (onLoad) root.addEventListener('load', onLoad, true);
-        regionBindings.set(root, { name, observer, onLoad });
+        regionBindings.set(root, { name, observer, onLoad, parent: root.parentElement });
       }
-      if (isNew || refreshRegions.has(name)) queueRegion(name, root);
+      if (isNew || moved || refreshRegions.has(name)) queueRegion(name, root);
     }
     refreshRegions.clear();
   }
@@ -1666,6 +1866,9 @@
           scanRightRailDynamicItems();
         }
       } else if (name === 'feed') {
+        if (currentSettings.feedWidth && currentSettings.feedWidth !== 'default') {
+          tagFeedStructure(root, scopes, ancestors);
+        }
         for (const scope of scopes) addScanScope(feedScopes, scope);
       } else if (currentSettings.extendShareToGroupList) {
         tagShareGroupPanel(root);
@@ -2026,6 +2229,8 @@
       FEED_MEDIA_PIXEL_LIMITS,
       LAYOUT_ANCHOR_SELECTORS,
       countLayoutAnchors,
+      LEFT_ITEM_RULES,
+      tagFeedStructure,
       addScanScope,
       tagRailElements,
       queueRegionMutations,
