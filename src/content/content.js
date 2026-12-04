@@ -1198,6 +1198,19 @@
 
   let lastPathname = typeof window !== 'undefined' ? window.location.pathname : '';
 
+  function isHomePostDialogTransition(from, to) {
+    if (!from || currentSettings.sidebarScope === 'global' ||
+        !isFeedScopeActive || !homeFeedRoot?.isConnected || typeof self === 'undefined') {
+      return false;
+    }
+    const fromHome = self.isFeedPage?.(from);
+    const toHome = self.isFeedPage?.(to);
+    if (fromHome === toHome) return false;
+    const postPath = fromHome ? to : from;
+    return isGroupPostPath(postPath) || postPath === '/permalink.php' ||
+      /^\/(?:[^/]+\/)?(?:posts|permalink)\/[^/]+(?:\/|$)/i.test(postPath);
+  }
+
   function checkUrlChange() {
     if (typeof window === 'undefined') return;
     const currentPath = window.location.pathname;
@@ -1206,6 +1219,11 @@
     if (currentPath !== lastPathname || groupPostLostHomeFeed) {
       lastPathname = currentPath;
       if (currentSettings) {
+        // The lifecycle observer discovers the dialog without refreshing the unchanged homepage.
+        if (isHomePostDialogTransition(appliedPathname, currentPath)) {
+          appliedPathname = currentPath;
+          return;
+        }
         applyUiCleanClasses(currentSettings);
         scheduleHealthChecks();
       }

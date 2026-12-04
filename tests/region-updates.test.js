@@ -1,5 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
+globalThis.self ??= globalThis;
+require('../src/shared/defaults.js');
 const {
   addScanScope, tagRailElements, tagFeedStructure, refreshRegionBindings, queueRegionMutations,
   handleLifecycleMutations, runThrottledScan, disconnectRegions, setCurrentSettings
@@ -18,6 +20,8 @@ class Element {
     this.classList = {
       add: name => classes.add(name),
       contains: name => classes.has(name),
+      remove: name => classes.delete(name),
+      [Symbol.iterator]: () => classes.values(),
       toggle: (name, value) => value ? classes.add(name) : classes.delete(name)
     };
   }
@@ -52,6 +56,7 @@ class Element {
   querySelector(selector) { return this.querySelectorAll(selector)[0] || null; }
   addEventListener() {}
   removeEventListener() {}
+  removeAttribute(name) { delete this.attributes[name]; }
 }
 
 test('scan queue retains only connected, non-overlapping subtrees', () => {
@@ -121,14 +126,18 @@ test('regional rail markers identify interactive items independently of text lab
   assert.equal(link.classList.contains('fb-layout-tweaks-rail-label'), false);
 });
 
-function withRegions(callback) {
+function withRegions(callback, startPath) {
   const body = new Element('body');
   const feed = body.append(new Element('div', { role: 'main' }));
   const events = [];
   let queries = 0;
   const observers = [];
+  const root = new Element('html');
+  root.dataset.fbLtDebug = '1';
+  if (startPath) globalThis.window = { location: { pathname: startPath } };
   globalThis.document = {
-    documentElement: { dataset: { fbLtDebug: '1' } },
+    documentElement: root,
+    querySelector: selector => selector.startsWith(':is([role="main"]') ? body.querySelector('[role="main"]') : body.querySelector(selector),
     querySelectorAll: selector => { queries++; return body.querySelectorAll(selector); },
     dispatchEvent: event => events.push(event.detail)
   };
@@ -140,7 +149,7 @@ function withRegions(callback) {
   globalThis.CustomEvent = class { constructor(type, options) { this.detail = options.detail; } };
   globalThis.requestAnimationFrame = () => 1;
   globalThis.cancelAnimationFrame = () => {};
-  setCurrentSettings({ enabled: true, sidebarScope: 'global', trimLeftItems: false,
+  setCurrentSettings({ enabled: true, sidebarScope: startPath ? 'homeOnly' : 'global', trimLeftItems: false,
     hoverExpandLeftRail: false, trimRightRail: 'visible', trimMainFeed: true,
     feedWidth: 'w70', feedMediaHeight: 'default', extendShareToGroupList: true });
   try {
@@ -150,6 +159,7 @@ function withRegions(callback) {
   } finally {
     disconnectRegions();
     setCurrentSettings(null);
+    if (startPath) delete globalThis.window;
     for (const key of ['document', 'MutationObserver', 'CustomEvent', 'requestAnimationFrame', 'cancelAnimationFrame']) delete globalThis[key];
   }
 }
@@ -186,6 +196,40 @@ test('dialogs inserted inside a feed receive their own regional observer', () =>
     runThrottledScan();
     assert.ok(observers.some(observer => observer.root === dialog));
   });
+});
+
+test('home post dialog routes do not rescan the connected background feed', () => {
+  withRegions(({ feed, observers, events, queryCount }) => {
+    handleLifecycleMutations([]);
+    runThrottledScan();
+    assert.equal(events.at(-1).regions.feed, 1);
+    const before = queryCount();
+
+    window.location.pathname = '/groups/example/posts/123';
+    handleLifecycleMutations([]);
+    runThrottledScan();
+    assert.equal(queryCount(), before);
+    assert.equal(events.at(-1).regions.feed, 0);
+
+    const dialog = feed.append(new Element('div', { role: 'dialog' }));
+    handleLifecycleMutations([{ type: 'childList', target: feed, addedNodes: [dialog] }]);
+    runThrottledScan();
+    assert.ok(observers.some(observer => observer.root === dialog));
+    assert.equal(events.at(-1).regions.feed, 0);
+    assert.equal(events.at(-1).regions.dialog, 1);
+
+    const afterDialog = queryCount();
+    window.location.pathname = '/';
+    handleLifecycleMutations([]);
+    runThrottledScan();
+    assert.equal(queryCount(), afterDialog);
+    assert.equal(events.at(-1).regions.feed, 0);
+
+    window.location.pathname = '/groups/example/';
+    handleLifecycleMutations([]);
+    runThrottledScan();
+    assert.equal(observers[0].disconnected, true);
+  }, '/');
 });
 
 test('feed shell markers follow reparenting and are cleared when the feed is removed', () => {
