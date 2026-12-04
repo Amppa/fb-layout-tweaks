@@ -46,7 +46,7 @@ graph TD
 ```
 
 ### Context Characteristics
-- **Content (`src/content/`)**: Tied to web tab lifecycle (`https://www.facebook.com/*`). Executes at `document_start` before first paint. Injects CSS tokens onto `<html>` (`document.documentElement`) and monitors dynamic nodes via a debounced `MutationObserver`.
+- **Content (`src/content/`)**: Tied to web tab lifecycle (`https://www.facebook.com/*`). Executes at `document_start` to inject root CSS tokens. A lifecycle observer discovers/rebinds containers; regional observers process incremental rail, feed, and dialog updates in batched queues.
 - **Popup (`src/popup/`)**: Ephemeral panel. Destroyed immediately when user clicks away. Changes are committed immediately to `chrome.storage.local`.
 - **Options (`src/options/`)**: Dedicated browser tab. Full settings center for granular sidebar and navigation options.
 - **Background (`src/background/`)**: Event-driven MV3 service worker. Ensures default values exist in `chrome.storage.local` on install or update.
@@ -73,7 +73,7 @@ graph TD
 ### Dual-Layer Targeting: Static Selectors + Dynamic Scanner
 Facebook uses compiled React components with dynamic, hashed classes (`.x193iq5w`).
 - **Primary Layer (Attribute & URL Matching)**: Matches stable attributes such as `href*="/friends/"`, `href*="/marketplace/"`, SVG paths, or `aria-label`.
-- **Secondary Layer (Dynamic Text Scanner)**: Lazy-loaded or dynamic items (e.g., **Ads Manager** nested under "See More") receive `.fb-layout-tweaks-hide-left-ads-manager-node` via a scanner triggered by `MutationObserver`. Scans are capped at one per 150ms, gated by sidebar scope and open dialogs, and reuse cached rail references with short miss cooldowns to avoid repeated document-wide queries.
+- **Secondary Layer (Regional Processing)**: Each connected left rail, right rail, feed, and share dialog has a scoped observer. Updates merge overlapping subtrees into one queue per container, flushed at most once per 150ms. Feed updates collect new images for a shared read/write pass. Rail updates classify changed subtrees and affected ancestors with presentation markers, then run the existing cached bookmark/section scanners for that rail. The lifecycle observer rebinds replaced containers and discovers nested dialogs; ordinary feed additions do not trigger document-wide container discovery or sidebar scans.
 
 ### Main Feed Expansion & Font Scaling Mechanics
 - **Parent Container Uncap**: Facebook imposes a `max-width: 1464px` clamp on the three-column wrapper. The extension uses `:has(> :is([role="main"], [data-pagelet="Feed"]))` to release the parent container to `100%`, allowing the feed to widen past 1464px on high-resolution displays.

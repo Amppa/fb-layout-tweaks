@@ -23,7 +23,7 @@ test('Document & layout viewport containment prevents horizontal scrollbars in f
 
   // 2. Three-column flex wrapper has overflow-x containment
   assert.ok(
-    cssContent.includes(':has(> :is([role="main"], [data-pagelet="Feed"])):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *)') &&
+    cssContent.includes('html[class*="fb-layout-tweaks-feed-width-"] .fb-layout-tweaks-feed-shell') &&
     cssContent.includes('overflow-x: clip !important;'),
     'Three-column flex wrapper must have overflow-x: clip to contain widened child items'
   );

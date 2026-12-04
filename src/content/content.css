@@ -108,15 +108,15 @@ html.fb-layout-tweaks-hover-expand-right-rail :is(.fb-layout-tweaks-right-rail, 
 }
 
 /* Clear min-width on descendants so items fit cleanly into rail */
-html.fb-layout-tweaks-hover-expand-left-rail :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul, ol, li, div[role="listitem"], a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(ul, ol, li, div[role="listitem"], a, [role="button"]) {
+html.fb-layout-tweaks-hover-expand-left-rail :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-item,
+html.fb-layout-tweaks-hover-expand-right-rail :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-item {
   min-width: 0 !important;
   box-sizing: border-box !important;
 }
 
 /* Collapsed: Hide native text / contact labels without touching icon/avatar spans */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label {
   opacity: 0 !important;
   max-width: 0 !important;
   display: inline-block !important;
@@ -126,8 +126,8 @@ html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-e
 }
 
 /* Collapsed: Collapse nested item text container blocks adjacent to icons (e.g. Feeds sub-nav) */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label-block,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label-block {
   opacity: 0 !important;
   max-width: 0 !important;
   width: 0 !important;
@@ -138,32 +138,22 @@ html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-e
 }
 
 /* Collapsed: Prevent item rows from overflowing horizontally */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-interactive,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-interactive {
   overflow: hidden !important;
 }
 
 /* Collapsed: Keep section headings on a natural single line (no hardcoded pixels) */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading {
   white-space: nowrap !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
 }
 
 /* Collapsed: Make heading text & buttons transparent while preserving natural 1-line height */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading-text,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading-text {
   opacity: 0 !important;
   color: transparent !important;
   display: block !important;
@@ -210,15 +200,15 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expand
 }
 
 /* Expanded: Ensure buttons, links, and listitems occupy the full drawer width for full hover overlay */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul, ol, li, div[role="listitem"], a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(ul, ol, li, div[role="listitem"], a, [role="button"]) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-item,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-item {
   width: 100% !important;
   box-sizing: border-box !important;
 }
 
 /* Expanded: Show text labels smoothly without clipping */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label {
   opacity: 1 !important;
   max-width: none !important;
   overflow: visible !important;
@@ -227,8 +217,8 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expand
 }
 
 /* Expanded: Restore text container blocks smoothly */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label-block,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label-block {
   opacity: 1 !important;
   max-width: none !important;
   width: auto !important;
@@ -238,26 +228,16 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is
 }
 
 /* Expanded: Maintain natural section heading height */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading {
   white-space: nowrap !important;
   overflow: visible !important;
   box-sizing: border-box !important;
 }
 
 /* Expanded: Fade in section heading text and action buttons smoothly */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading-text,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading-text {
   opacity: 1 !important;
   color: inherit !important;
   overflow: visible !important;
@@ -270,9 +250,7 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expand
    ========================================================================== */
 
 /* Left Rail Collapsed: Hide bottom legal footer (Privacy, Terms, Cookies...) */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(footer,
-  [role="contentinfo"],
-  div:not(:has(ul, [role="list"], [role="listitem"])):has(a[href*="privacy"], a[href*="policies"], a[href*="cookies"], a[href*="/terms/"])) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-footer {
   display: none !important;
 }
 
@@ -287,24 +265,17 @@ html.fb-layout-tweaks-hover-expand-left-rail :is([role="main"], [data-pagelet="F
    ========================================================================== */
 
 /* Messenger */
-html.fb-layout-tweaks-hide-left-messenger :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/messages"], a[href*="messenger.com"]) {
+html.fb-layout-tweaks-hide-left-messenger .fb-layout-tweaks-left-item-messenger {
   display: none !important;
 }
 
 /* Friends */
-html.fb-layout-tweaks-hide-left-friends :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/friends"]) {
+html.fb-layout-tweaks-hide-left-friends .fb-layout-tweaks-left-item-friends {
   display: none !important;
 }
 
 /* Groups (bookmark only: exact landing page, shortcuts in shortcuts list survive) */
-html.fb-layout-tweaks-hide-left-groups :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(
-  a[href$="/groups/"],
-  a[href$="/groups"],
-  a[href*="/groups/?"],
-  a[href*="/groups?"],
-  a[href*="/groups/feed"],
-  a[href*="/groups/#"]
-) {
+html.fb-layout-tweaks-hide-left-groups .fb-layout-tweaks-left-item-groups {
   display: none !important;
 }
 
@@ -314,114 +285,88 @@ html.fb-layout-tweaks-hide-left-shortcuts .fb-layout-tweaks-hide-left-shortcuts-
 }
 
 /* Marketplace */
-html.fb-layout-tweaks-hide-left-marketplace :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/marketplace"]) {
+html.fb-layout-tweaks-hide-left-marketplace .fb-layout-tweaks-left-item-marketplace {
   display: none !important;
 }
 
 /* Reels */
-html.fb-layout-tweaks-hide-left-reels :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/reel"], a[href*="/watch"], a[href*="/videos"]) {
+html.fb-layout-tweaks-hide-left-reels .fb-layout-tweaks-left-item-reels {
   display: none !important;
 }
 
 /* Memories (動態回顧) */
-html.fb-layout-tweaks-hide-left-memories :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/memories"], a[href*="/onthisday"]) {
+html.fb-layout-tweaks-hide-left-memories .fb-layout-tweaks-left-item-memories {
   display: none !important;
 }
 
 /* Saved (我的珍藏) */
-html.fb-layout-tweaks-hide-left-saved :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/saved"]) {
+html.fb-layout-tweaks-hide-left-saved .fb-layout-tweaks-left-item-saved {
   display: none !important;
 }
 
 /* Pages (bookmark only: exact landing page, shortcuts in shortcuts list survive) */
-html.fb-layout-tweaks-hide-left-pages :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(
-  a[href$="/pages/"],
-  a[href$="/pages"],
-  a[href*="/pages/?"],
-  a[href*="/pages?"],
-  a[href*="/pages/#"]
-) {
+html.fb-layout-tweaks-hide-left-pages .fb-layout-tweaks-left-item-pages {
   display: none !important;
 }
 
 /* Events (bookmark only: scoped to main bookmarks list, matches /events landing with any query params, excluding birthdays) */
-html.fb-layout-tweaks-hide-left-events :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul:first-of-type, [role="list"]:first-of-type) :is(li, div[role="listitem"]):has(a[href*="/events"]:not([href*="birthday"])) {
+html.fb-layout-tweaks-hide-left-events .fb-layout-tweaks-left-item-events {
   display: none !important;
 }
 
 /* Birthdays (生日) */
-html.fb-layout-tweaks-hide-left-birthdays :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="birthday"]) {
+html.fb-layout-tweaks-hide-left-birthdays .fb-layout-tweaks-left-item-birthdays {
   display: none !important;
 }
 
 /* Gaming (bookmark only: scoped to main bookmarks list, matches play games / games_bookmark, excluding gaming video) */
-html.fb-layout-tweaks-hide-left-gaming :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul:first-of-type, [role="list"]:first-of-type) :is(li, div[role="listitem"]):has(a[href*="/gaming"]:not([href*="games_video_bookmark"]):not([href*="video"]),
-  a[href*="/games"]:not([href*="games_video_bookmark"]):not([href*="video"]),
-  a[href*="games_bookmark"]:not([href*="games_video_bookmark"])) {
+html.fb-layout-tweaks-hide-left-gaming .fb-layout-tweaks-left-item-gaming {
   display: none !important;
 }
 
 /* Gaming Video (電玩遊戲影片) */
-html.fb-layout-tweaks-hide-left-gaming-video :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="games_video_bookmark"], a[href*="gaming/video"], a[href*="gaming_video"]) {
+html.fb-layout-tweaks-hide-left-gaming-video .fb-layout-tweaks-left-item-gaming-video {
   display: none !important;
 }
 
 /* Meta AI */
-html.fb-layout-tweaks-hide-left-metaai :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/meta_ai"], a[href*="/metaai"], a[href*="meta.ai"], a[aria-label*="Meta AI" i]) {
+html.fb-layout-tweaks-hide-left-metaai .fb-layout-tweaks-left-item-metaai {
   display: none !important;
 }
 
 /* Ads Manager (廣告管理員 / 廣告分析) */
-html.fb-layout-tweaks-hide-left-ads-manager :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]:not(header *):not([role="banner"] *)) :is(li, div[role="listitem"]):has(
-  a[href*="adsmanager"],
-  a[href*="ads/manager"],
-  a[href*="ads/manage"],
-  a[href*="ad_campaign"],
-  a[href*="bkmk_admgr"],
-  a[href*="ad_center"],
-  a[href*="adcenter"],
-  a[href*="ad_insights"],
-  a[aria-label*="廣告管理員"],
-  a[aria-label*="廣告分析"],
-  a[aria-label*="廣告中心"],
-  a[aria-label*="Ads Manager" i],
-  a[aria-label*="Ad Center" i]
-),
+html.fb-layout-tweaks-hide-left-ads-manager .fb-layout-tweaks-left-item-ads-manager,
 html.fb-layout-tweaks-hide-left-ads-manager .fb-layout-tweaks-hide-left-ads-manager-node {
   display: none !important;
 }
 
 /* Recent Ad Activity (你的廣告動態) */
-html.fb-layout-tweaks-hide-left-recent-ad-activity :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"], div[role="button"]):has(a[href*="ads/activity"],
-  a[aria-label*="廣告動態"],
-  a[aria-label*="Ad Activity" i]) {
+html.fb-layout-tweaks-hide-left-recent-ad-activity .fb-layout-tweaks-left-item-recent-ad-activity {
   display: none !important;
 }
 
 /* Professional Dashboard (專業主控板) */
-html.fb-layout-tweaks-hide-left-professional-dashboard :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="professional_dashboard"]) {
+html.fb-layout-tweaks-hide-left-professional-dashboard .fb-layout-tweaks-left-item-professional-dashboard {
   display: none !important;
 }
 
 /* Messenger Kids */
-html.fb-layout-tweaks-hide-left-messenger-kids :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="messenger_kids"], a[href*="/kids"]) {
+html.fb-layout-tweaks-hide-left-messenger-kids .fb-layout-tweaks-left-item-messenger-kids {
   display: none !important;
 }
 
 /* Meta Quest */
-html.fb-layout-tweaks-hide-left-meta-quest :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="quest"]) {
+html.fb-layout-tweaks-hide-left-meta-quest .fb-layout-tweaks-left-item-meta-quest {
   display: none !important;
 }
 
 /* Fundraisers (募款活動) */
-html.fb-layout-tweaks-hide-left-fundraisers :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/fundraisers"]) {
+html.fb-layout-tweaks-hide-left-fundraisers .fb-layout-tweaks-left-item-fundraisers {
   display: none !important;
 }
 
 /* Crisis Response (危機回應) */
-html.fb-layout-tweaks-hide-left-crisis-response :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]:not(header *):not([role="banner"] *)) :is(li, div[role="listitem"], div[role="button"]):has(a[href*="crisisresponse"], a[href*="crisis_response"]),
-html.fb-layout-tweaks-hide-left-crisis-response :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]:not(header *):not([role="banner"] *)) a[href*="crisisresponse"],
-html.fb-layout-tweaks-hide-left-crisis-response :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"], div[role="navigation"]:not(header *):not([role="banner"] *)) a[href*="crisis_response"] {
+html.fb-layout-tweaks-hide-left-crisis-response .fb-layout-tweaks-left-item-crisis-response {
   display: none !important;
 }
 
@@ -430,12 +375,12 @@ html.fb-layout-tweaks-hide-left-crisis-response .fb-layout-tweaks-hide-left-cris
 }
 
 /* Orders & Payments (訂單與付款) */
-html.fb-layout-tweaks-hide-left-orders-payments :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(li, div[role="listitem"]):has(a[href*="/facebook_pay"], a[href*="/orders"]) {
+html.fb-layout-tweaks-hide-left-orders-payments .fb-layout-tweaks-left-item-orders-payments {
   display: none !important;
 }
 
 /* Feeds (bookmark only: sk=h_chr feed view, scoped to main bookmarks list) */
-html.fb-layout-tweaks-hide-left-feeds :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(ul:first-of-type, [role="list"]:first-of-type) :is(li, div[role="listitem"]):has(a[href*="sk=h_chr"]) {
+html.fb-layout-tweaks-hide-left-feeds .fb-layout-tweaks-left-item-feeds {
   display: none !important;
 }
 
@@ -617,7 +562,7 @@ html.fb-layout-tweaks-wide-page {
   --fb-lt-feed-min-width: 1300px;
 }
 
-html[class*="fb-layout-tweaks-feed-width-"] div:has(> :is([role="main"], [data-pagelet="Feed"])):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) {
+html[class*="fb-layout-tweaks-feed-width-"] .fb-layout-tweaks-feed-shell {
   max-width: 100% !important;
   box-sizing: border-box !important;
   overflow-x: clip !important;
@@ -639,10 +584,7 @@ html[class*="fb-layout-tweaks-feed-width-"] div[role="article"]:not(:is([role="d
   box-sizing: border-box !important;
 }
 /* Stories & Reels tray: uncap fixed 590px wrapper for hscroll carousels */
-html[class*="fb-layout-tweaks-feed-width-"] :is(div[role="feed"], [data-pagelet="Feed"]) div:has([data-type="hscroll-child"]),
-html[class*="fb-layout-tweaks-feed-width-"] :is(div[role="feed"], [data-pagelet="Feed"]) div:has([data-focus-target*="tray"]),
-html[class*="fb-layout-tweaks-feed-width-"] [role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div div:has([data-type="hscroll-child"]),
-html[class*="fb-layout-tweaks-feed-width-"] [role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *) > div div:has([data-focus-target*="tray"]),
+html[class*="fb-layout-tweaks-feed-width-"] .fb-layout-tweaks-feed-carousel,
 html[class*="fb-layout-tweaks-feed-width-"] div[data-pagelet^="Stories"],
 html[class*="fb-layout-tweaks-feed-width-"] [data-focus-target*="tray"] {
   max-width: 100% !important;
