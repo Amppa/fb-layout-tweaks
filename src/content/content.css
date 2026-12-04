@@ -521,11 +521,6 @@ html.fb-layout-tweaks-center-main-feed :is([role="main"], [data-pagelet="Feed"])
   }
 }
 
-/* Lightbox & Dialog Suspension: when an overlay modal exists, cancel main feed translate */
-html.fb-layout-tweaks-center-main-feed:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) :is([role="main"], [data-pagelet="Feed"]) {
-  transform: none !important;
-}
-
 /* Explicit Lightbox / Media Viewer / Dialog Immunity: never shift or offset modals */
 :is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) :is([role="main"], [data-pagelet="Feed"]),
 :is([role="main"], [data-pagelet="Feed"]):is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]),

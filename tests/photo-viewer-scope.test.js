@@ -165,10 +165,14 @@ test('Lightbox / photo viewer stage is immune to centerMainFeed X-axis offset', 
     'Center feed rules must exclude descendants of dialog, aria-modal, and Media/Photo overlays'
   );
 
-  // 2. Verify document-level suspension when a lightbox overlay is present
+  // 2. Keep overlay detection local to the feed or viewer container.
   assert.ok(
-    cssContent.includes('html.fb-layout-tweaks-center-main-feed:has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) :is([role="main"], [data-pagelet="Feed"])'),
-    'Must suspend feed translateX transform when any lightbox overlay is mounted in DOM'
+    !cssContent.includes('html.fb-layout-tweaks-center-main-feed:has('),
+    'A dialog in a separate portal must not invalidate centering across the document'
+  );
+  assert.ok(
+    cssContent.includes(':is([role="main"], [data-pagelet="Feed"]):has(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]))'),
+    'Keep the local reset when a feed contains a dialog'
   );
 
   // 3. Verify explicit immunity reset for photo viewer stage
