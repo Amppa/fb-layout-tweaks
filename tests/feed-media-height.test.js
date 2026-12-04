@@ -74,6 +74,7 @@ function createMockDom() {
     }
 
     matches(selector) {
+      if (selector === 'img') return this.tagName === 'IMG';
       if (selector.includes('.post-card') && this.classList.has('post-card')) return true;
       if (selector.includes('[role="article"]') && this.getAttribute('role') === 'article') return true;
       if (selector.includes('[role="main"]') && this.getAttribute('role') === 'main') return true;
@@ -261,5 +262,30 @@ test('scanAndScaleFeedMedia uses incremental data-fb-lt-scaled-mode stamp to ski
   // Restoring should clean up stamp
   scanAndScaleFeedMedia('default');
   assert.strictEqual(img.dataset.fbLtScaledMode, undefined);
+});
+
+test('a scoped image update leaves images in other posts untouched', () => {
+  const { document, window, MockElement } = createMockDom();
+  globalThis.document = document;
+  globalThis.window = window;
+  const { scanAndScaleFeedMedia } = require('../src/content/content.js');
+  const images = [];
+  for (let i = 0; i < 2; i++) {
+    const post = new MockElement('DIV');
+    post.setAttribute('role', 'article');
+    document.body.appendChild(post);
+    const wrapper = new MockElement('DIV');
+    wrapper.setAttribute('style', 'padding-top: 600px; width: 600px;');
+    post.appendChild(wrapper);
+    const image = new MockElement('IMG');
+    wrapper.appendChild(image);
+    images.push(image);
+  }
+  document.querySelector = () => { throw new Error('Scoped updates must not rediscover the feed'); };
+  scanAndScaleFeedMedia('h50', [images[0]]);
+  assert.strictEqual(images[0].dataset.fbLtScaledMode, 'h50');
+  assert.strictEqual(images[0].parentElement._styles['padding-top'], '300px');
+  assert.strictEqual(images[1].dataset.fbLtScaledMode, undefined);
+  assert.strictEqual(images[1].parentElement._styles['padding-top'], '600px');
 });
 

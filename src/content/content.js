@@ -6,6 +6,8 @@
 
 (() => {
   let currentSettings = null;
+  let appliedSettings = null;
+  let appliedPathname = null;
   let expandTimer = null;
   let collapseTimer = null;
   let isRailExpanded = false;
@@ -173,9 +175,24 @@
 
   function applyUiCleanClasses(settings) {
     if (!settings) return;
-    resetLeftRailLabelScanCache();
-    resetRailTaggingMissCache();
-    resetRightRailScanCache();
+    const pathname = typeof window === 'undefined' ? '' : window.location.pathname;
+    const refresh = new Set();
+    if (!appliedSettings || pathname !== appliedPathname ||
+        settings.enabled !== appliedSettings.enabled || settings.sidebarScope !== appliedSettings.sidebarScope) {
+      for (const name of ['left', 'right', 'feed', 'dialog']) refresh.add(name);
+    } else {
+      for (const key of Object.keys(settings)) {
+        if (settings[key] === appliedSettings[key]) continue;
+        if (key.startsWith('showLeft') || key === 'trimLeftItems' || key === 'hoverExpandLeftRail') refresh.add('left');
+        if (key.startsWith('showRight') || key === 'trimRightRail') refresh.add('right');
+        if (key.startsWith('feed') || key === 'trimMainFeed' || key === 'centerMainFeed') refresh.add('feed');
+        if (key === 'extendShareToGroupList') refresh.add('dialog');
+      }
+    }
+    appliedSettings = { ...settings };
+    appliedPathname = pathname;
+    if (refresh.has('left')) resetLeftRailLabelScanCache();
+    if (refresh.has('right')) resetRightRailScanCache();
     const root = document.documentElement;
     if (!root) return;
 
@@ -214,7 +231,6 @@
       : 'default';
 
     if (feedMediaHeight !== 'default') {
-      scanAndScaleFeedMedia(feedMediaHeight);
       lastAppliedFeedMediaMode = feedMediaHeight;
     } else if (lastAppliedFeedMediaMode && lastAppliedFeedMediaMode !== 'default') {
       restoreFeedMedia();
@@ -228,18 +244,8 @@
       setRightRailExpanded(false);
     }
 
-    if (isMasterEnabled) {
-      tagRailContainers();
-    }
-
-    if (isMasterEnabled && settings.extendShareToGroupList === true) {
-      tagShareGroupPanel();
-    } else {
+    if (!isMasterEnabled || settings.extendShareToGroupList !== true) {
       clearShareGroupPanelTags();
-    }
-
-    if (isMasterEnabled && (settings.showLeftAdsManager === false || settings.showLeftCrisisResponse === false || settings.showLeftShortcuts === false)) {
-      triggerThrottledScan();
     }
     if (!isMasterEnabled || settings.showLeftCrisisResponse !== false) {
       clearCrisisResponseTags();
@@ -251,8 +257,10 @@
       clearShortcutsTags();
     }
 
-    if (isHoverRightRail && (settings.showRightSponsored === false || settings.showRightBirthdays === false || settings.showRightMetaAI === false)) {
-      triggerThrottledScan();
+    if (isMasterEnabled) {
+      triggerThrottledScan(true, refresh);
+    } else {
+      disconnectRegions();
     }
   }
 
@@ -801,13 +809,13 @@
     }
   }
 
-  function tagShareGroupPanel() {
+  function tagShareGroupPanel(scope = null) {
     try {
       if (typeof document === 'undefined') return;
 
       // The group picker only exists inside an open share dialog. Gate on that
       // first so ordinary feed mutations never scan the whole document.
-      const dialogs = document.querySelectorAll('[role="dialog"], [aria-modal="true"]');
+      const dialogs = scope ? [scope] : document.querySelectorAll('[role="dialog"], [aria-modal="true"]');
       if (!dialogs.length) return;
 
       for (const dialog of dialogs) {
@@ -931,7 +939,7 @@
       let leftCount = 0;
       let rightCount = 0;
 
-      if ((force || leftNeeded) && (force || now >= leftRailMissAfter)) {
+      if (force || (leftNeeded && !isConnectedEl(leftRailTaggedEl) && now >= leftRailMissAfter)) {
         const leftCandidates = document.querySelectorAll(
           '[data-pagelet="LeftRail"], div[role="navigation"]:not(header *):not([role="banner"] *):not([data-pagelet="Header"] *)'
         );
@@ -951,6 +959,7 @@
           }
         }
         if (firstTagged) {
+          if (leftRailTaggedEl !== firstTagged) resetLeftRailLabelScanCache();
           leftRailTaggedEl = firstTagged;
           leftRailMissAfter = 0;
         } else {
@@ -960,7 +969,7 @@
       }
 
       // Tag genuine Right Rail containers (strictly excluding photo/dialog overlays and nested descendants)
-      if ((force || rightNeeded) && (force || now >= rightRailMissAfter)) {
+      if (force || (rightNeeded && !isConnectedEl(rightRailTaggedEl) && now >= rightRailMissAfter)) {
         const rightCandidates = document.querySelectorAll(
           '#right_rail_container, [data-pagelet="RightRail"], div[role="complementary"]'
         );
@@ -1193,7 +1202,7 @@
     px200: 200
   };
 
-  function scanAndScaleFeedMedia(mode) {
+  function scanAndScaleFeedMedia(mode, scopes = null) {
     try {
       if (typeof document === 'undefined') return;
       if (!mode || mode === 'default') {
@@ -1208,10 +1217,14 @@
       }
 
       // Query media image elements inside main feed column with incremental mode stamp exclusion
-      const feed = (typeof document.querySelector === 'function' && document.querySelector('[data-pagelet="Feed"], div[role="feed"], [role="main"]')) || document;
-      const mediaElements = feed.querySelectorAll(
-        `img:not([data-fb-lt-scaled-mode="${mode}"])`
-      );
+      const feed = scopes || [(typeof document.querySelector === 'function' && document.querySelector('[data-pagelet="Feed"], div[role="feed"], [role="main"]')) || document];
+      const mediaElements = new Set();
+      for (const scope of feed) {
+        if (scope.matches?.('img')) mediaElements.add(scope);
+        for (const image of scope.querySelectorAll(`img:not([data-fb-lt-scaled-mode="${mode}"])`)) {
+          mediaElements.add(image);
+        }
+      }
 
       // Pass 1: Read & Collect phase (zero writes to avoid forced reflows)
       const tasks = [];
@@ -1385,65 +1398,309 @@
     }
   }
 
+  const REGION_ANCHORS = '[data-pagelet="LeftRail"], [data-pagelet="RightRail"], #right_rail_container, [data-pagelet="Feed"], [role="navigation"], [role="complementary"], [role="main"], [role="feed"], [role="dialog"], [aria-modal="true"]';
+  const RAIL_ICONS = 'svg, img, i, [role="img"]';
+  const RAIL_HEADINGS = 'h1, h2, h3, [role="heading"]';
+  const RAIL_MARKERS = {
+    label: 'fb-layout-tweaks-rail-label',
+    block: 'fb-layout-tweaks-rail-label-block',
+    heading: 'fb-layout-tweaks-rail-heading',
+    headingText: 'fb-layout-tweaks-rail-heading-text',
+    footer: 'fb-layout-tweaks-rail-footer'
+  };
+  const regionBindings = new Map();
+  const pendingRegions = new Map();
+  const refreshRegions = new Set();
+  let discoveryPending = false;
+  let scanTimer = null;
+  let scanFrame = null;
+
+  function addScanScope(scopes, node) {
+    if (!node || node.isConnected === false) return;
+    for (const existing of scopes) {
+      if (isDescendantOf(node, existing)) return;
+      if (isDescendantOf(existing, node)) scopes.delete(existing);
+    }
+    scopes.add(node);
+  }
+
+  function queueRegion(name, root, node = root, deep = true) {
+    let work = pendingRegions.get(root);
+    if (!work) {
+      work = { name, scopes: new Set(), ancestors: new Set() };
+      pendingRegions.set(root, work);
+    }
+    if (deep) addScanScope(work.scopes, node);
+    else if (node?.isConnected !== false) work.ancestors.add(node);
+  }
+
+  function isPlainRailHeading(node) {
+    if (!node?.matches) return false;
+    const heading = node.matches(RAIL_HEADINGS) ||
+      (node.matches('div, span') && Array.from(node.children).some(child => child.matches(RAIL_HEADINGS)));
+    return heading && !node.querySelector(RAIL_ICONS);
+  }
+
+  function tagRailElements(root, scopes, changedAncestors = []) {
+    const candidates = new Set();
+    for (const scope of scopes) {
+      if (!isDescendantOf(scope, root)) continue;
+      candidates.add(scope);
+      for (const node of scope.querySelectorAll('div, span, h1, h2, h3, a, [role="button"], [role="heading"], footer, [role="contentinfo"]')) {
+        candidates.add(node);
+      }
+      for (let node = scope.parentElement; node && node !== root; node = node.parentElement) {
+        candidates.add(node);
+      }
+    }
+    for (const target of changedAncestors) {
+      for (let node = target; node && node !== root; node = node.parentElement) {
+        if (isDescendantOf(node, root)) candidates.add(node);
+      }
+    }
+    for (const node of candidates) {
+      if (!node.matches) continue;
+      if (node.classList?.contains(RAIL_MARKERS.heading) !== isPlainRailHeading(node)) {
+        for (const child of node.querySelectorAll('span, a, [role="button"]')) candidates.add(child);
+      }
+    }
+
+    // Collect classification before changing classes; no geometry reads are needed.
+    const updates = [];
+    for (const node of candidates) {
+      if (node === root || !node.matches) continue;
+      const noIcons = !node.querySelector(RAIL_ICONS);
+      const interactive = node.closest('a, [role="button"]');
+      const inItem = interactive && isDescendantOf(interactive, root);
+      const heading = isPlainRailHeading(node);
+      let headingText = heading && node.matches(RAIL_HEADINGS);
+      if (!headingText && node.matches('span, a, [role="button"]')) {
+        for (let parent = node.parentElement; parent && parent !== root; parent = parent.parentElement) {
+          if (isPlainRailHeading(parent)) {
+            headingText = true;
+            break;
+          }
+        }
+      }
+      const footer = node.matches('footer, [role="contentinfo"]') ||
+        (node.matches('div') && !node.querySelector('ul, [role="list"], [role="listitem"]') &&
+          Boolean(node.querySelector('a[href*="privacy"], a[href*="policies"], a[href*="cookies"], a[href*="/terms/"]')));
+      updates.push([node, {
+        label: Boolean(inItem && node.matches('span') && noIcons),
+        block: Boolean(inItem && node.matches('div') && noIcons && node.querySelector('span')),
+        heading,
+        headingText,
+        footer: Boolean(footer)
+      }]);
+    }
+    for (const [node, markers] of updates) {
+      for (const [key, enabled] of Object.entries(markers)) {
+        const cls = RAIL_MARKERS[key];
+        if (node.classList.contains(cls) !== enabled) node.classList.toggle(cls, enabled);
+      }
+    }
+  }
+
+  function queueRegionMutations(name, root, mutations) {
+    if (currentSettings?.enabled === false) return;
+    for (const mutation of mutations) {
+      const target = mutation.target?.nodeType === 1 ? mutation.target : mutation.target?.parentElement;
+      if (!target || target.isConnected === false) continue;
+      if (name === 'feed') {
+        if (mutation.type === 'attributes' && target.matches?.('img')) {
+          delete target.dataset.fbLtScaledMode;
+          queueRegion(name, root, target);
+        }
+        for (const node of mutation.addedNodes || []) {
+          if (node.nodeType === 1) queueRegion(name, root, node);
+        }
+      } else if (mutation.type === 'childList') {
+        queueRegion(name, root, target, false);
+        for (const node of mutation.addedNodes || []) {
+          if (node.nodeType === 1) queueRegion(name, root, node);
+        }
+      } else if (mutation.type === 'characterData') {
+        queueRegion(name, root, target, false);
+      } else {
+        queueRegion(name, root, target);
+      }
+    }
+    if (pendingRegions.size) triggerThrottledScan(false);
+  }
+
+  function disconnectRegions() {
+    for (const [root, binding] of regionBindings) {
+      binding.observer.disconnect();
+      if (binding.onLoad) root.removeEventListener('load', binding.onLoad, true);
+    }
+    regionBindings.clear();
+    pendingRegions.clear();
+    refreshRegions.clear();
+    discoveryPending = false;
+    if (scanTimer !== null) clearTimeout(scanTimer);
+    if (scanFrame !== null) cancelAnimationFrame(scanFrame);
+    scanTimer = null;
+    scanFrame = null;
+    scanScheduled = false;
+  }
+
+  function refreshRegionBindings() {
+    const active = new Map();
+    const addRoots = (name, selector) => {
+      for (const root of document.querySelectorAll(selector)) {
+        if (name === 'right' && root.closest(RIGHT_RAIL_EXCLUDE_ANCESTORS)) continue;
+        // Observe the outer container once, including when Facebook nests feed landmarks.
+        if (Array.from(active).some(([parent, region]) => region === name && isDescendantOf(root, parent))) continue;
+        active.set(root, name);
+      }
+    };
+    if (isLeftRailTaggingNeeded(currentSettings)) addRoots('left', '.fb-layout-tweaks-left-rail');
+    if (isRightRailTaggingNeeded(currentSettings)) addRoots('right', '.fb-layout-tweaks-right-rail');
+    if (isSidebarScopeActive(currentSettings) && currentSettings.trimMainFeed !== false) {
+      addRoots('feed', '[role="main"], [data-pagelet="Feed"], [role="feed"]');
+    }
+    if (currentSettings.extendShareToGroupList) addRoots('dialog', '[role="dialog"], [aria-modal="true"]');
+
+    for (const [root, binding] of regionBindings) {
+      if (active.get(root) === binding.name) continue;
+      binding.observer.disconnect();
+      if (binding.onLoad) root.removeEventListener('load', binding.onLoad, true);
+      regionBindings.delete(root);
+      pendingRegions.delete(root);
+    }
+    for (const [root, name] of active) {
+      const isNew = !regionBindings.has(root);
+      if (isNew) {
+        const observer = new MutationObserver(records => queueRegionMutations(name, root, records));
+        const attributes = name === 'feed' ? ['src', 'srcset'] : ['href', 'aria-label', 'role'];
+        observer.observe(root, { childList: true, subtree: true, characterData: name !== 'feed', attributes: true, attributeFilter: attributes });
+        const onLoad = name === 'feed' ? event => {
+          if (event.target.matches?.('img')) {
+            queueRegion(name, root, event.target);
+            triggerThrottledScan(false);
+          }
+        } : null;
+        if (onLoad) root.addEventListener('load', onLoad, true);
+        regionBindings.set(root, { name, observer, onLoad });
+      }
+      if (isNew || refreshRegions.has(name)) queueRegion(name, root);
+    }
+    refreshRegions.clear();
+  }
+
+  function handleLifecycleMutations(mutations) {
+    if (!currentSettings || currentSettings.enabled === false) return;
+    checkUrlChange();
+    let discover = Array.from(regionBindings.keys()).some(root => root.isConnected === false);
+    for (const mutation of mutations) {
+      // Regional observers handle changes inside an existing container.
+      const binding = Array.from(regionBindings).find(([root]) => isDescendantOf(mutation.target, root));
+      if (binding) {
+        if (mutation.type === 'attributes' && mutation.target.matches?.('[role="dialog"], [aria-modal="true"]')) discover = true;
+        for (const node of mutation.addedNodes || []) {
+          if (node.nodeType === 1 && (node.matches('[role="dialog"], [aria-modal="true"]') ||
+              node.querySelector('[role="dialog"], [aria-modal="true"]'))) discover = true;
+        }
+        continue;
+      }
+      if (mutation.type === 'attributes') {
+        if (mutation.target.matches?.(REGION_ANCHORS)) discover = true;
+        continue;
+      }
+      for (const node of mutation.addedNodes || []) {
+        if (node.nodeType !== 1 || IRRELEVANT_TAG_NAMES.has(node.tagName)) continue;
+        if (node.matches(REGION_ANCHORS) || node.querySelector(REGION_ANCHORS)) discover = true;
+      }
+    }
+    if (discover) triggerThrottledScan();
+  }
+
   const SCAN_MIN_INTERVAL_MS = 150;
   let scanScheduled = false;
   let lastScanAt = 0;
 
   function runThrottledScan() {
+    if (scanTimer !== null) clearTimeout(scanTimer);
     scanScheduled = false;
+    scanTimer = null;
+    scanFrame = null;
+    if (!currentSettings || currentSettings.enabled === false) return;
     lastScanAt = nowMs();
-    const isDebug = typeof document !== 'undefined' && Boolean(document.documentElement?.dataset?.fbLtDebug);
-    const t0 = isDebug ? performance.now() : 0;
-
-    checkUrlChange();
-    const t1 = isDebug ? performance.now() : 0;
-    const tagStats = tagRailContainers();
-    const t2 = isDebug ? performance.now() : 0;
-    const leftStats = scanLeftRailDynamicItems();
-    const t3 = isDebug ? performance.now() : 0;
-    scanRightRailDynamicItems();
-    const t4 = isDebug ? performance.now() : 0;
-
-    if (currentSettings && currentSettings.enabled !== false && currentSettings.extendShareToGroupList === true) {
-      tagShareGroupPanel();
+    const isDebug = Boolean(document.documentElement?.dataset?.fbLtDebug);
+    const started = isDebug ? nowMs() : 0;
+    const timing = isDebug ? {
+      urlCheckMs: 0, tagRailMs: 0, leftRailMs: 0, rightRailMs: 0,
+      leftRailSpans: 0, leftRailCandidates: 0, feedMediaMs: 0, dialogMs: 0
+    } : null;
+    let tagStats;
+    if (discoveryPending) {
+      discoveryPending = false;
+      resetRailTaggingMissCache();
+      tagStats = tagRailContainers();
+      refreshRegionBindings();
+      recoverHealthIfFound();
     }
-    if (currentSettings && isSidebarScopeActive(currentSettings) && currentSettings.trimMainFeed !== false && currentSettings.feedMediaHeight && currentSettings.feedMediaHeight !== 'default') {
-      scanAndScaleFeedMedia(currentSettings.feedMediaHeight);
-    }
-    recoverHealthIfFound();
-
-    if (!isDebug) return;
-
-    try {
-      document.dispatchEvent(new CustomEvent('__fb_lt_perf__', {
-        detail: {
-          type: 'scan',
-          totalMs: t4 - t0,
-          urlCheckMs: t1 - t0,
-          tagRailMs: t2 - t1,
-          tagLeftCount: tagStats?.leftCount || 0,
-          tagRightCount: tagStats?.rightCount || 0,
-          leftRailMs: t3 - t2,
-          leftRailSpans: leftStats?.spansCount || 0,
-          leftRailCandidates: leftStats?.candidateCount || 0,
-          rightRailMs: t4 - t3,
-          timestamp: Date.now()
+    if (isDebug) timing.tagRailMs = nowMs() - started;
+    const work = Array.from(pendingRegions);
+    pendingRegions.clear();
+    const feedScopes = new Set();
+    const counts = { left: 0, right: 0, feed: 0, dialog: 0 };
+    for (const [root, { name, scopes, ancestors }] of work) {
+      if (!isConnectedEl(root)) continue;
+      counts[name]++;
+      const regionStart = isDebug ? nowMs() : 0;
+      if (name === 'left' || name === 'right') {
+        tagRailElements(root, scopes, ancestors);
+        if (name === 'left') {
+          adsLabelScanAfter = 0;
+          crisisLabelScanAfter = 0;
+          const stats = scanLeftRailDynamicItems();
+          if (isDebug) {
+            timing.leftRailSpans += stats?.spansCount || 0;
+            timing.leftRailCandidates += stats?.candidateCount || 0;
+          }
+        } else {
+          rightSponsoredScanAfter = 0;
+          rightBirthdaysScanAfter = 0;
+          rightMetaAiScanAfter = 0;
+          scanRightRailDynamicItems();
         }
-      }));
-    } catch (_) {}
+      } else if (name === 'feed') {
+        for (const scope of scopes) addScanScope(feedScopes, scope);
+      } else if (currentSettings.extendShareToGroupList) {
+        tagShareGroupPanel(root);
+      }
+      if (isDebug && name !== 'feed') {
+        const key = name === 'dialog' ? 'dialogMs' : name + 'RailMs';
+        timing[key] += nowMs() - regionStart;
+      }
+    }
+    const mediaStart = isDebug ? nowMs() : 0;
+    if (feedScopes.size && currentSettings.feedMediaHeight && currentSettings.feedMediaHeight !== 'default') {
+      scanAndScaleFeedMedia(currentSettings.feedMediaHeight, Array.from(feedScopes));
+    }
+    if (isDebug) {
+      timing.feedMediaMs = nowMs() - mediaStart;
+      document.dispatchEvent(new CustomEvent('__fb_lt_perf__', { detail: {
+        type: 'scan', totalMs: nowMs() - started, regions: counts, ...timing,
+        tagLeftCount: tagStats?.leftCount || 0, tagRightCount: tagStats?.rightCount || 0,
+        timestamp: Date.now()
+      } }));
+    }
   }
 
-  function triggerThrottledScan() {
+  function triggerThrottledScan(discover = true, refresh = []) {
+    discoveryPending = discoveryPending || discover;
+    for (const name of refresh) refreshRegions.add(name);
     if (scanScheduled) return;
     scanScheduled = true;
-
     const wait = Math.max(0, SCAN_MIN_INTERVAL_MS - (nowMs() - lastScanAt));
-    if (wait === 0) {
-      requestAnimationFrame(runThrottledScan);
-      return;
-    }
-    setTimeout(() => requestAnimationFrame(runThrottledScan), wait);
+    const scheduleFrame = () => { scanFrame = requestAnimationFrame(runThrottledScan); };
+    if (wait === 0) scheduleFrame();
+    else scanTimer = setTimeout(scheduleFrame, wait);
   }
+
+
 
   const IRRELEVANT_TAG_NAMES = new Set(['SCRIPT', 'STYLE', 'LINK', 'META', 'NOSCRIPT']);
 
@@ -1518,13 +1775,11 @@
 
     // Observe for dynamic content loads (e.g. "See More" bookmark expansion)
     try {
-      const observer = new MutationObserver((mutations) => {
-        if (currentSettings?.enabled === false) return;
-        if (!hasRelevantMutations(mutations)) return;
-        if (!needsDynamicScan(currentSettings)) return;
-        triggerThrottledScan();
+      const observer = new MutationObserver(handleLifecycleMutations);
+      observer.observe(document.documentElement, {
+        childList: true, subtree: true, attributes: true,
+        attributeFilter: ['role', 'data-pagelet', 'aria-modal']
       });
-      observer.observe(document.documentElement, { childList: true, subtree: true });
     } catch (e) {
       // Non-fatal
     }
@@ -1771,6 +2026,13 @@
       FEED_MEDIA_PIXEL_LIMITS,
       LAYOUT_ANCHOR_SELECTORS,
       countLayoutAnchors,
+      addScanScope,
+      tagRailElements,
+      queueRegionMutations,
+      handleLifecycleMutations,
+      refreshRegionBindings,
+      runThrottledScan,
+      disconnectRegions,
       hasRelevantMutations,
       hasOpenDialog,
       needsDynamicScan,

@@ -115,8 +115,8 @@ html.fb-layout-tweaks-hover-expand-right-rail :is(.fb-layout-tweaks-right-rail, 
 }
 
 /* Collapsed: Hide native text / contact labels without touching icon/avatar spans */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label {
   opacity: 0 !important;
   max-width: 0 !important;
   display: inline-block !important;
@@ -126,8 +126,8 @@ html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-e
 }
 
 /* Collapsed: Collapse nested item text container blocks adjacent to icons (e.g. Feeds sub-nav) */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label-block,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label-block {
   opacity: 0 !important;
   max-width: 0 !important;
   width: 0 !important;
@@ -144,26 +144,16 @@ html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-e
 }
 
 /* Collapsed: Keep section headings on a natural single line (no hardcoded pixels) */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading {
   white-space: nowrap !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
 }
 
 /* Collapsed: Make heading text & buttons transparent while preserving natural 1-line height */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading-text,
+html.fb-layout-tweaks-hover-expand-right-rail:not(.fb-layout-tweaks-right-rail-expanded) :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading-text {
   opacity: 0 !important;
   color: transparent !important;
   display: block !important;
@@ -217,8 +207,8 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expand
 }
 
 /* Expanded: Show text labels smoothly without clipping */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) span:not(:has(svg, img, i, [role="img"])) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label {
   opacity: 1 !important;
   max-width: none !important;
   overflow: visible !important;
@@ -227,8 +217,8 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expand
 }
 
 /* Expanded: Restore text container blocks smoothly */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(a, [role="button"]) div:not(:has(svg, img, i, [role="img"])):has(span) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-label-block,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-label-block {
   opacity: 1 !important;
   max-width: none !important;
   width: auto !important;
@@ -238,26 +228,16 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is
 }
 
 /* Expanded: Maintain natural section heading height */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading {
   white-space: nowrap !important;
   overflow: visible !important;
   box-sizing: border-box !important;
 }
 
 /* Expanded: Fade in section heading text and action buttons smoothly */
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"]):not(:has(svg, img, [role="img"], i)),
-html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) :is(h1, h2, h3, [role="heading"],
-  div:has(> :is(h1, h2, h3, [role="heading"])),
-  span:has(> :is(h1, h2, h3, [role="heading"]))):not(:has(svg, img, [role="img"], i)) :is(span, a, [role="button"]) {
+html.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-rail-expanded :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-heading-text,
+html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expanded :is(.fb-layout-tweaks-right-rail, [data-pagelet="RightRail"], #right_rail_container):not([role="dialog"] *) .fb-layout-tweaks-rail-heading-text {
   opacity: 1 !important;
   color: inherit !important;
   overflow: visible !important;
@@ -270,9 +250,7 @@ html.fb-layout-tweaks-hover-expand-right-rail.fb-layout-tweaks-right-rail-expand
    ========================================================================== */
 
 /* Left Rail Collapsed: Hide bottom legal footer (Privacy, Terms, Cookies...) */
-html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) :is(footer,
-  [role="contentinfo"],
-  div:not(:has(ul, [role="list"], [role="listitem"])):has(a[href*="privacy"], a[href*="policies"], a[href*="cookies"], a[href*="/terms/"])) {
+html.fb-layout-tweaks-hover-expand-left-rail:not(.fb-layout-tweaks-rail-expanded) :is(.fb-layout-tweaks-left-rail, [data-pagelet="LeftRail"]) .fb-layout-tweaks-rail-footer {
   display: none !important;
 }
 
