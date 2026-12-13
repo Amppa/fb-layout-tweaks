@@ -489,6 +489,12 @@ html.fb-layout-tweaks-center-main-feed :is([role="main"], [data-pagelet="Feed"])
   justify-self: center !important;
 }
 
+/* Preserve full cross-axis width in column-flex containers (e.g. profile pages)
+   where margin-inline: auto disables align-items: stretch and causes shrink-wrap jumps. */
+html.fb-layout-tweaks-center-main-feed [role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {
+  width: 100% !important;
+}
+
 @media (min-width: 1260px) {
   /* Both rails collapsed (72 / 72): symmetric, no compensation */
   html.fb-layout-tweaks-center-main-feed.fb-layout-tweaks-hover-expand-left-rail.fb-layout-tweaks-hover-expand-right-rail :is([role="main"], [data-pagelet="Feed"]):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {

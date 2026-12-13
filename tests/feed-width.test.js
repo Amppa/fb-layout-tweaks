@@ -127,3 +127,15 @@ test('deriveLayoutClasses and isWideLayoutPage distinguish Home Feed from wide p
     globalThis.window = prevWin;
   }
 });
+
+test('Centered [role="main"] preserves width: 100% to prevent shrink-wrapping in column-flex profiles', () => {
+  const normalizedCss = cssContent.replace(/\r\n/g, '\n');
+  const expectedRule =
+    'html.fb-layout-tweaks-center-main-feed [role="main"]:not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"]) *):not(:is([role="dialog"], [aria-modal="true"], [data-pagelet*="Media"], [data-pagelet*="Photo"], [data-pagelet*="Tahoe"])) {\n' +
+    '  width: 100% !important;\n' +
+    '}';
+  assert.ok(
+    normalizedCss.includes(expectedRule),
+    'Centered [role="main"] must enforce width: 100% !important so column-flex containers do not shrink-wrap while loading'
+  );
+});
