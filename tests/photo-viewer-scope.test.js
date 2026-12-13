@@ -79,7 +79,7 @@ test('Home overlays preserve feed scope through route and dialog changes', () =>
   };
 
   const contentModule = require('../src/content/content.js');
-  const { isSidebarScopeActive, deriveLayoutClasses } = contentModule;
+  const { isSidebarScopeActive, deriveLayoutClasses, isWideLayoutPage } = contentModule;
 
   const settings = {
     enabled: true,
@@ -140,6 +140,22 @@ test('Home overlays preserve feed scope through route and dialog changes', () =>
   assert.strictEqual(isSidebarScopeActive(settings), true);
   pathname = '/groups/example/';
   assert.strictEqual(isSidebarScopeActive(settings), false, 'Opening an actual group exits home scope even while the original feed is connected');
+
+  // Navigating from Home to user profiles must exit homeOnly scope even if background feed remains connected
+  for (const profilePath of ['/zuck', '/profile.php']) {
+    pathname = '/';
+    mockFeedElement.isConnected = true;
+    overlayInDom = false;
+    assert.strictEqual(isSidebarScopeActive(settings), true);
+    pathname = profilePath;
+    const profileActive = isSidebarScopeActive(settings);
+    assert.strictEqual(profileActive, false, `Navigating to ${profilePath} must exit homeOnly scope while background feed stays connected`);
+    const profileClasses = deriveLayoutClasses(settings, profileActive, isWideLayoutPage());
+    assert.strictEqual(profileClasses.has('fb-layout-tweaks-feed-width-70'), false, `Feed width must be stripped on ${profilePath}`);
+    assert.strictEqual(profileClasses.has('fb-layout-tweaks-center-main-feed'), false, `Center main feed must be stripped on ${profilePath}`);
+    assert.strictEqual(profileClasses.has('fb-layout-tweaks-feed-font-150'), false, `Feed font must be stripped on ${profilePath}`);
+    assert.strictEqual(profileClasses.has('fb-layout-tweaks-wide-page'), false, `Wide page class must be stripped on ${profilePath}`);
+  }
 
   // 5. Genuine navigation to non-feed page (e.g. /marketplace/) unmounts feed
   pathname = '/';

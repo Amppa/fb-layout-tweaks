@@ -285,14 +285,6 @@
     return /^\/groups\/[^/]+\/(?:posts|permalink)\/[^/]+(?:\/|$)/i.test(pathname);
   }
 
-  function hasConnectedHomeFeed() {
-    if (typeof document === 'undefined') return false;
-    const feed = document.querySelector(
-      '[data-pagelet="Feed"], div[role="feed"], div[data-pagelet^="FeedUnit"], div[role="article"], [role="main"]'
-    );
-    return Boolean(feed && feed.isConnected !== false);
-  }
-
   function isOverlayState(pathname) {
     if (typeof document !== 'undefined') {
       const hasOverlayEl = Boolean(
@@ -347,7 +339,7 @@
     }
 
     // Modal/overlay state: if already in feed scope, keep active while in overlay state
-    if (isFeedScopeActive && (isOverlayState(pathname) || hasConnectedHomeFeed())) {
+    if (isFeedScopeActive && isOverlayState(pathname)) {
       // Only deactivate if explicitly navigating to a top-level non-feed standalone section
       const norm = (pathname.length > 1 && pathname.endsWith('/')) ? pathname.slice(0, -1) : pathname;
       const nonFeedRoutes = ['/marketplace', '/friends', '/gaming', '/messages', '/events', '/saved', '/memories', '/settings', '/groups'];
@@ -2283,7 +2275,6 @@
       hasRelevantMutations,
       hasOpenDialog,
       needsDynamicScan,
-      hasConnectedHomeFeed,
       isOverlayState,
       setIsFeedScopeActive: (val) => { isFeedScopeActive = Boolean(val); },
       setCurrentSettings: (val) => { currentSettings = val; },
